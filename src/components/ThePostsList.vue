@@ -7,30 +7,68 @@
       <div v-html="post.excerpt.rendered" class="excerpt"></div>
       <div class="read-more">
         <router-link :to="{ name: 'post', params: { slug: post.slug }}">
-          Read More
+          {{ t('blog.readMore') }}
         </router-link>
       </div>
     </article>
   </section>
-  <p class="no-post" v-else>Loading...</p>
+  <div class="no-post" v-else-if="!loading">
+    <p>{{ t('blog.empty') }}</p>
+    <button v-if="locale !== 'en'" class="read-more show-english" @click="setLocale('en')">
+      {{ t('blog.showEnglish') }}
+    </button>
+  </div>
+  <p class="no-post" v-else>{{ t('blog.loading') }}</p>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
 import axios from 'axios';
+import { WP_API_BASE } from '@/config';
+import { locale, setLocale, t, formatDate, categoryIdsByLanguage } from '@/i18n';
 
 const posts = ref([]);
+const loading = ref(true);
 const maxExcerptLength = 150;
+let categoriesRequest = null;
+let latestRequest = 0;
+let observer = null;
+
+// Categories are fetched once and reused when the language changes.
+const getCategoriesByLanguage = () => {
+  if (!categoriesRequest) {
+    categoriesRequest = axios
+      .get(`${WP_API_BASE}/categories`, { params: { per_page: 100, _fields: 'id,slug' } })
+      .then((response) => categoryIdsByLanguage(response.data))
+      .catch((error) => {
+        categoriesRequest = null;
+        throw error;
+      });
+  }
+  return categoriesRequest;
+};
+
+// Builds the post query for one language, or null when that language has no categories yet.
+const postParamsFor = (lang, byLang) => {
+  if (lang === 'en') {
+    const otherLanguages = [...byLang.fr, ...byLang.es];
+    return otherLanguages.length ? { categories_exclude: otherLanguages.join(',') } : {};
+  }
+  return byLang[lang].length ? { categories: byLang[lang].join(',') } : null;
+};
 
 const fetchPosts = async () => {
+  const requestId = ++latestRequest;
+  const lang = locale.value;
+  loading.value = true;
   try {
-    const response = await axios.get('https://blog.walterclayton.com/wp-json/wp/v2/posts/');
-    const postsData = response.data;
+    const params = postParamsFor(lang, await getCategoriesByLanguage());
+    const postsData = params ? (await axios.get(`${WP_API_BASE}/posts/`, { params })).data : [];
 
     for (const post of postsData) {
       if (post.featured_media) {
         try {
-          const mediaResponse = await axios.get(`https://blog.walterclayton.com/wp-json/wp/v2/media/${post.featured_media}`);
+          const mediaResponse = await axios.get(`${WP_API_BASE}/media/${post.featured_media}`);
           post.featuredImage = mediaResponse.data.source_url;
         } catch (error) {
           console.error(`Error fetching media for post ID ${post.id}:`, error);
@@ -39,10 +77,16 @@ const fetchPosts = async () => {
       post.excerpt.rendered = truncateExcerpt(post.excerpt.rendered);
     }
 
+    if (requestId !== latestRequest) return; // a newer language was chosen meanwhile
     posts.value = postsData;
   } catch (error) {
     console.error('Error fetching posts:', error);
+    if (requestId === latestRequest) posts.value = [];
+  } finally {
+    if (requestId === latestRequest) loading.value = false;
   }
+  await nextTick(); // Wait for the DOM to update
+  observeArticles();
 };
 
 const truncateExcerpt = (excerpt) => {
@@ -55,33 +99,25 @@ const truncateExcerpt = (excerpt) => {
   return text;
 };
 
-onMounted(async () => {
-  await fetchPosts();
-  await nextTick();  // Wait for the DOM to update
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const ratio = entry.intersectionRatio;
-      entry.target.style.opacity = ratio;
-      entry.target.style.transform = `translateY(${20 * (1 - ratio)}px)`;
+const observeArticles = () => {
+  if (!observer) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const ratio = entry.intersectionRatio;
+        entry.target.style.opacity = ratio;
+        entry.target.style.transform = `translateY(${20 * (1 - ratio)}px)`;
+      });
+    }, {
+      threshold: Array.from({ length: 101 }, (_, i) => i / 100)  // Set thresholds at every percentage from 0 to 1
     });
-  }, {
-    threshold: Array.from({ length: 101 }, (_, i) => i / 100)  // Set thresholds at every percentage from 0 to 1
-  });
-
-  const articles = document.querySelectorAll('.main-article');
-  articles.forEach(article => observer.observe(article));
-});
-
-const formatDate = (dateString) => {
-  const options = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  };
-  const date = new Date(dateString);
-  return date.toLocaleDateString('en-GB', options);
+  }
+  observer.disconnect();
+  document.querySelectorAll('.main-article').forEach(article => observer.observe(article));
 };
+
+onMounted(fetchPosts);
+watch(locale, fetchPosts);
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 
@@ -168,6 +204,11 @@ section {
   color: rgba(12, 17, 43, 0.8);
   flex-grow: 1;
   margin-bottom: 20px;
+}
+
+.show-english {
+  margin-top: 12px;
+  cursor: pointer;
 }
 
 .read-more {

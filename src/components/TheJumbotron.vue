@@ -59,6 +59,7 @@
 import { ref, watch, onMounted, shallowRef, defineEmits } from 'vue';
 import { useRoute } from 'vue-router';
 import ComingSoonModal from './ComingSoonModal.vue';
+import { locale, t } from '@/i18n';
 
 const route = useRoute();
 const emit = defineEmits(['loaded']);
@@ -71,10 +72,16 @@ const svgComponent = shallowRef(null);
 const showModal = ref(false);
 
 const updateContent = async () => {
-  title.value = route.meta.title || 'Default Title';
-  subtitle.value = route.meta.subtitle || 'Default Subtitle';
+  // Text comes from the translations; links, styles and the SVG stay in the route meta.
+  const hero = t(`hero.${String(route.name)}`);
+  const translated = typeof hero === 'object' ? hero : {};
+  title.value = translated.title || route.meta.title || 'Default Title';
+  subtitle.value = translated.subtitle || route.meta.subtitle || 'Default Subtitle';
   description.value = route.meta.description || '';
-  buttons.value = route.meta.buttons || [];
+  buttons.value = (route.meta.buttons || []).map((button, index) => ({
+    ...button,
+    text: translated.buttons?.[index] || button.text,
+  }));
 
   loadSVG(); // Load the SVG component dynamically
 };
@@ -89,6 +96,7 @@ const loadSVG = async () => {
 };
 
 watch(route, updateContent);
+watch(locale, updateContent);
 
 onMounted(() => {
   updateContent();
