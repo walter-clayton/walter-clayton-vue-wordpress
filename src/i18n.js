@@ -35,6 +35,12 @@ const messages = {
       loading: 'Loading...',
       empty: 'No posts yet.',
       showEnglish: 'Show English posts',
+      searchPlaceholder: 'Search posts...',
+      searchLabel: 'Search blog posts',
+      allCategories: 'All',
+      filterLabel: 'Filter by category',
+      noResults: 'No posts match your search.',
+      clearFilters: 'Clear filters',
     },
   },
   fr: {
@@ -66,6 +72,12 @@ const messages = {
       loading: 'Chargement...',
       empty: 'Aucun article en français pour le moment.',
       showEnglish: 'Voir les articles en anglais',
+      searchPlaceholder: 'Rechercher un article...',
+      searchLabel: 'Rechercher dans le blog',
+      allCategories: 'Tous',
+      filterLabel: 'Filtrer par catégorie',
+      noResults: 'Aucun article ne correspond à votre recherche.',
+      clearFilters: 'Effacer les filtres',
     },
   },
   es: {
@@ -97,6 +109,12 @@ const messages = {
       loading: 'Cargando...',
       empty: 'Todavía no hay artículos en español.',
       showEnglish: 'Ver los artículos en inglés',
+      searchPlaceholder: 'Buscar artículos...',
+      searchLabel: 'Buscar en el blog',
+      allCategories: 'Todos',
+      filterLabel: 'Filtrar por categoría',
+      noResults: 'Ningún artículo coincide con tu búsqueda.',
+      clearFilters: 'Borrar filtros',
     },
   },
 };
@@ -149,3 +167,13 @@ export const categoryIdsByLanguage = (categories) => {
   }
   return byLang;
 };
+
+// Filter pills for one language: its suffixed categories that have posts, shown without the suffix.
+export const categoriesForLanguage = (categories, lang) =>
+  categories
+    .filter((category) => category.slug.match(LANG_SUFFIX)?.[1] === lang && category.count > 0)
+    .map((category) => ({
+      id: category.id,
+      name: category.name.replace(/\s*-(en|fr|es)$/i, ''),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
