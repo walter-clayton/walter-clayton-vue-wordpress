@@ -37,7 +37,7 @@ const messages = {
       },
     },
     blog: {
-      readMore: 'Read More',
+      readMore: 'Read',
       loading: 'Loading...',
       empty: 'No posts yet.',
       showEnglish: 'Show English posts',
@@ -80,7 +80,7 @@ const messages = {
       },
     },
     blog: {
-      readMore: 'Lire la suite',
+      readMore: 'Lire',
       loading: 'Chargement...',
       empty: 'Aucun article en français pour le moment.',
       showEnglish: 'Voir les articles en anglais',
@@ -123,7 +123,7 @@ const messages = {
       },
     },
     blog: {
-      readMore: 'Leer más',
+      readMore: 'Leer',
       loading: 'Cargando...',
       empty: 'Todavía no hay artículos en español.',
       showEnglish: 'Ver los artículos en inglés',

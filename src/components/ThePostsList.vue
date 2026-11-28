@@ -36,11 +36,9 @@
       <h3 v-html="post.title.rendered" class="title"></h3>
       <span class="date">{{ formatDate(post.date) }}</span>
       <div v-html="post.excerpt.rendered" class="excerpt"></div>
-      <div class="read-more">
-        <router-link :to="{ name: 'post', params: { slug: post.slug }}">
-          {{ t('blog.readMore') }}
-        </router-link>
-      </div>
+      <router-link :to="{ name: 'post', params: { slug: post.slug }}" class="read-link">
+        {{ t('blog.readMore') }} <span aria-hidden="true">→</span>
+      </router-link>
     </article>
   </section>
   <div class="no-post" v-else-if="!loading && hasFilters">
@@ -335,9 +333,19 @@ section {
   cursor: pointer;
 }
 
+.read-link {
+  color: #507A95;
+  font-weight: 600;
+  align-self: flex-start;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .read-more {
   background: #507A95;
-  border-radius: 25px; 
+  border-radius: 25px;
   padding: 10px 20px;
   color: white;
   align-self: flex-start;

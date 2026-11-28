@@ -2,12 +2,16 @@
   <footer class="footer">
     <div class="container">
       <div class="social-links">
-        <a href="https://github.com/walter-clayton/" target="_blank" rel="noopener noreferrer">
-          <i class="fab fa-github"></i>
+        <a href="https://www.linkedin.com/in/walter-clayton-2b50b4191/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <i class="fab fa-linkedin" aria-hidden="true"></i>
         </a>
-        <a href="https://www.linkedin.com/in/walter-clayton-2b50b4191/" target="_blank" rel="noopener noreferrer">
-          <i class="fab fa-linkedin"></i>
+        <a href="https://github.com/walter-clayton/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <i class="fab fa-github" aria-hidden="true"></i>
         </a>
+        <!-- TODO: add Instagram once the profile URL is known:
+        <a href="INSTAGRAM_URL" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <i class="fab fa-instagram" aria-hidden="true"></i>
+        </a> -->
       </div>
       <hr />
       <span class="copyright"> &copy; 2024 Walter Clayton, All Rights Reserved</span>
