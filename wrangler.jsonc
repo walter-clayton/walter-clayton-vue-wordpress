@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serves the Vite build (./dist) as static assets.
+// Deploy with: npm run build && npx wrangler deploy
+{
+  "name": "walter-clayton",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths (e.g. /post/my-slug on refresh) return index.html so Vue Router can handle them.
+    "not_found_handling": "single-page-application"
+  }
+}

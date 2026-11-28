@@ -10,7 +10,7 @@
 
     <form @submit.prevent="$emit('submit')" class="space-y-4">
       <div>
-        <label for="name" class="block mb-1 text-sm font-medium text-gray-700">Name *</label>
+        <label for="name" class="block mb-1 text-sm font-medium text-gray-700">{{ t('commentForm.name') }} *</label>
         <input
           id="name"
           v-model="newComment.author"
@@ -22,8 +22,8 @@
 
       <div>
         <label for="email" class="block mb-1 text-sm font-medium text-gray-700">
-          Email (optional)
-          <span class="text-sm text-gray-500">- for notifications of replies</span>
+          {{ t('commentForm.email') }}
+          <span class="text-sm text-gray-500">{{ t('commentForm.emailHint') }}</span>
         </label>
         <input
           id="email"
@@ -45,7 +45,7 @@
       </div>
 
       <div>
-        <label for="comment" class="block mb-1 text-sm font-medium text-gray-700">Comment *</label>
+        <label for="comment" class="block mb-1 text-sm font-medium text-gray-700">{{ t('commentForm.comment') }} *</label>
         <textarea
           id="comment"
           v-model="newComment.content"
@@ -57,7 +57,7 @@
 
       <div class="space-y-2">
         <label class="block text-sm font-medium text-gray-700">
-          Please solve this math problem to prove you're human *
+          {{ t('commentForm.captcha') }} *
         </label>
         <div class="flex items-center space-x-2">
           <span class="text-lg">{{ captcha.num1 }} + {{ captcha.num2 }} = </span>
@@ -76,13 +76,15 @@
         :disabled="isSubmitting"
         class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
       >
-        {{ isSubmitting ? 'Submitting...' : 'Submit Comment' }}
+        {{ isSubmitting ? t('commentForm.submitting') : t('commentForm.submit') }}
       </button>
     </form>
   </div>
 </template>
 
 <script setup>
+import { t } from '@/i18n';
+
 defineProps({
   commentSuccess: String,
   commentError: String,
