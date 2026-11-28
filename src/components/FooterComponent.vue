@@ -14,10 +14,16 @@
         </a> -->
       </div>
       <hr />
-      <span class="copyright"> &copy; 2024 Walter Clayton, All Rights Reserved</span>
+      <span class="copyright"> &copy; {{ year }} Walter Clayton, {{ t('footer.rights') }}</span>
     </div>
   </footer>
 </template>
+
+<script setup>
+import { t } from '@/i18n';
+
+const year = new Date().getFullYear();
+</script>
 
 <style scoped>
 .footer {

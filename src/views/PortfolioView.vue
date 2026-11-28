@@ -8,12 +8,12 @@
         :projects="projectItems"
         class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
       />
-      <div v-else>Loading...</div>
+      <div v-else>{{ t('common.loading') }}</div>
     </section>
-    <button id="backToTop" title="Go to top" class="fixed z-50 hidden text-white transition-opacity bg-[#202733] rounded-full w-16 h-16 bottom-5 right-5 opacity-70 hover:opacity-100">
+    <button id="backToTop" :title="t('common.goToTop')" class="fixed z-50 hidden text-white transition-opacity bg-[#202733] rounded-full w-16 h-16 bottom-5 right-5 opacity-70 hover:opacity-100">
       <div class="flex flex-col items-center justify-center">
         <ArrowUpIcon class="w-6 h-6 mb-1 stroke-2 " />
-        <span class="mb-1 text-sm font-semibold">Top</span>
+        <span class="mb-1 text-sm font-semibold">{{ t('common.top') }}</span>
       </div>
     </button>
     <BackgroundBottomSVG />
@@ -29,6 +29,7 @@ import CardComponent from '../components/CardComponent.vue'
 import BackgroundBottomSVG from '../assets/svgs/BackgroundBottomSVG.vue'
 import BackgroundTopSVG from '../assets/svgs/BackgroundTopSVG.vue'
 import { ArrowUpIcon } from '@heroicons/vue/24/outline'
+import { t } from '@/i18n'
 
 const projectItems = ref(null)
 const isJumbotronLoaded = ref(false)

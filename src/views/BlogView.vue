@@ -3,10 +3,10 @@
     <TheJumbotron @loaded="handleJumbotronLoaded" />
     <BackgroundTopSVG />
     <ThePostsList id="blog-section" v-if="isJumbotronLoaded" />
-    <button id="backToTop" title="Go to top" class="fixed z-50 hidden text-white transition-opacity bg-[#202733] rounded-full w-16 h-16 bottom-5 right-5 opacity-70 hover:opacity-100">
+    <button id="backToTop" :title="t('common.goToTop')" class="fixed z-50 hidden text-white transition-opacity bg-[#202733] rounded-full w-16 h-16 bottom-5 right-5 opacity-70 hover:opacity-100">
       <div class="flex flex-col items-center justify-center">
         <ArrowUpIcon class="w-6 h-6 mb-1 stroke-2 " />
-        <span class="mb-1 text-sm font-semibold">Top</span>
+        <span class="mb-1 text-sm font-semibold">{{ t('common.top') }}</span>
       </div>
     </button>
     <BackgroundBottomSVG />
@@ -22,6 +22,7 @@ import FooterComponent from '../components/FooterComponent.vue';
 import BackgroundBottomSVG from '../assets/svgs/BackgroundBottomSVG.vue';
 import BackgroundTopSVG from '../assets/svgs/BackgroundTopSVG.vue';
 import { ArrowUpIcon } from '@heroicons/vue/24/outline'
+import { t } from '@/i18n';
 
 const isJumbotronLoaded = ref(false);
 

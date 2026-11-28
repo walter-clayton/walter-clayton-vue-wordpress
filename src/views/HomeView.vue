@@ -6,7 +6,7 @@
     <section v-if="projectItems && projectItems.length > 0" class="space-y-16">
       <MyWorkSections :projects="projectItems.slice(0, 3)" />
     </section>
-    <p v-else>Loading projects...</p>
+    <p v-else>{{ t('home.myWork.loading') }}</p>
     <BackgroundBottomSVG />
     <FooterComponent />
   </main>
@@ -18,6 +18,7 @@ import TheJumbotron from '@/components/TheJumbotron.vue';
 import FooterComponent from '@/components/FooterComponent.vue';
 import MyWorkSections from '@/components/MyWorkSections.vue';
 import NowBuildingSection from '@/components/NowBuildingSection.vue';
+import { t } from '@/i18n';
 import BackgroundBottomSVG from '../assets/svgs/BackgroundBottomSVG.vue';
 import BackgroundTopSVG from '../assets/svgs/BackgroundTopSVG.vue';
 
