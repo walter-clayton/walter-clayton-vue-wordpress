@@ -2,6 +2,7 @@
   <main>
     <TheJumbotron @loaded="handleJumbotronLoaded" />
     <BackgroundTopSVG />
+    <NowBuildingSection />
     <section v-if="projectItems && projectItems.length > 0" class="space-y-16">
       <MyWorkSections :projects="projectItems.slice(0, 3)" />
     </section>
@@ -16,6 +17,7 @@ import { ref, onMounted } from 'vue';
 import TheJumbotron from '@/components/TheJumbotron.vue';
 import FooterComponent from '@/components/FooterComponent.vue';
 import MyWorkSections from '@/components/MyWorkSections.vue';
+import NowBuildingSection from '@/components/NowBuildingSection.vue';
 import BackgroundBottomSVG from '../assets/svgs/BackgroundBottomSVG.vue';
 import BackgroundTopSVG from '../assets/svgs/BackgroundTopSVG.vue';
 

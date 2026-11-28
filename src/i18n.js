@@ -30,6 +30,12 @@ const messages = {
         buttons: ['Read My Full Story', 'See My Work in Action'],
       },
     },
+    home: {
+      nowBuilding: {
+        title: 'NOW BUILDING',
+        body: 'AI can write a decent training program, and a good coach knows the athlete in front of them, but the two rarely meet. Afitpilot is a platform for coaches that closes that gap: adaptive programs the coach shapes, with AI that keeps up with the athlete week after week.',
+      },
+    },
     blog: {
       readMore: 'Read More',
       loading: 'Loading...',
@@ -67,6 +73,12 @@ const messages = {
         buttons: ['Lire mon histoire', 'Voir mon travail en action'],
       },
     },
+    home: {
+      nowBuilding: {
+        title: 'EN COURS DE CRÉATION',
+        body: 'L’IA sait écrire un programme d’entraînement correct, et un bon coach connaît l’athlète qu’il a en face de lui, mais les deux se rencontrent rarement. Afitpilot est une plateforme pour les coachs qui comble cet écart : des programmes adaptatifs façonnés par le coach, avec une IA qui suit le rythme de l’athlète semaine après semaine.',
+      },
+    },
     blog: {
       readMore: 'Lire la suite',
       loading: 'Chargement...',
@@ -102,6 +114,12 @@ const messages = {
         title: ['Dando forma a experiencias digitales'],
         subtitle: 'De programador autodidacta a arquitecto web',
         buttons: ['Leer mi historia', 'Ver mi trabajo en acción'],
+      },
+    },
+    home: {
+      nowBuilding: {
+        title: 'EN DESARROLLO',
+        body: 'La IA puede escribir un programa de entrenamiento decente, y un buen entrenador conoce al atleta que tiene delante, pero rara vez se encuentran. Afitpilot es una plataforma para entrenadores que cierra esa brecha: programas adaptativos que el entrenador moldea, con una IA que sigue el ritmo del atleta semana tras semana.',
       },
     },
     blog: {
