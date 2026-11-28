@@ -63,17 +63,13 @@ const fetchPosts = async () => {
   loading.value = true;
   try {
     const params = postParamsFor(lang, await getCategoriesByLanguage());
-    const postsData = params ? (await axios.get(`${WP_API_BASE}/posts/`, { params })).data : [];
+    // _embed returns the featured image with each post, so the list needs a single request.
+    const postsData = params
+      ? (await axios.get(`${WP_API_BASE}/posts/`, { params: { ...params, _embed: 'wp:featuredmedia' } })).data
+      : [];
 
     for (const post of postsData) {
-      if (post.featured_media) {
-        try {
-          const mediaResponse = await axios.get(`${WP_API_BASE}/media/${post.featured_media}`);
-          post.featuredImage = mediaResponse.data.source_url;
-        } catch (error) {
-          console.error(`Error fetching media for post ID ${post.id}:`, error);
-        }
-      }
+      post.featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url || null;
       post.excerpt.rendered = truncateExcerpt(post.excerpt.rendered);
     }
 
