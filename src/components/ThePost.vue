@@ -91,6 +91,7 @@ import { ref, onMounted, computed, reactive } from 'vue';
 import { ArrowUpIcon } from '@heroicons/vue/24/outline';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
+import { WP_API_BASE } from '@/config';
 import CommentThread from '@/components/CommentThread.vue';
 import CommentForm from '@/components/CommentForm.vue';
 
@@ -138,7 +139,7 @@ const likedComments = ref(new Set());
 
 const fetchPost = async (slug) => {
   try {
-    const response = await axios.get(`https://blog.walterclayton.com/wp-json/wp/v2/posts`, {
+    const response = await axios.get(`${WP_API_BASE}/posts`, {
       params: {
         slug: slug,
         _embed: true
@@ -386,7 +387,7 @@ const insertMetaTags = () => {
 
 const fetchComments = async (postId) => {
   try {
-    const response = await axios.get(`https://blog.walterclayton.com/wp-json/wp/v2/comments`, {
+    const response = await axios.get(`${WP_API_BASE}/comments`, {
       params: {
         post: postId,
         order: 'asc',
@@ -476,7 +477,7 @@ const submitComment = async () => {
       commentData.parent = replyingTo.value.id;
     }
     
-    const response = await axios.post(`https://blog.walterclayton.com/wp-json/wp/v2/comments`, 
+    const response = await axios.post(`${WP_API_BASE}/comments`, 
       commentData,
       {
         headers: {

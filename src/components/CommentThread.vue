@@ -101,6 +101,7 @@
 import { ref } from 'vue';
 import CommentForm from '@/components/CommentForm.vue';
 import axios from 'axios';
+import { WP_API_BASE } from '@/config';
 
 defineProps({
   comment: Object,
@@ -134,7 +135,7 @@ const handleLike = async (commentId) => {
   
   try {
     const response = await axios.post(
-      `https://blog.walterclayton.com/wp-json/wp/v2/comments/${commentId}/like`,
+      `${WP_API_BASE}/comments/${commentId}/like`,
       {},
       {
         headers: {
