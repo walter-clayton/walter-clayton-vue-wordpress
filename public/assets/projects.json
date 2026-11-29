@@ -1,9 +1,19 @@
 [
   {
+    "id": 23,
+    "title": "VZ RENT",
+    "subtitle": "Car Rental & Used Car Sales on the Costa Blanca",
+    "description": "VZ Rent handles car rental and used-car sales on the Costa Blanca. Built with Next.js and Supabase, in English, Spanish, French and Dutch.",
+    "featureImage": "/assets/vzrent-logo.png",
+    "website_link": "https://vzrent.com",
+    "website": "vzrent.com",
+    "post_link": "#"
+  },
+  {
     "id": 1,
     "title": "AFITPILOT",
-    "subtitle": "Personalized Fitness Journey",
-    "description": "Afitpilot provides tailored fitness insights and tools, leveraging somatotypes and RPE to create personalized training plans.",
+    "subtitle": "Where AI Programming Meets Real Coaching",
+    "description": "Afitpilot is a platform for coaches that closes the gap between good AI programming and good coaching: adaptive programs the coach shapes, and AI that keeps up with the athlete.",
     "featureImage": "/assets/afitpilot-logo.png",
     "website_link": "https://www.afitpilot.com",
     "website": "afitpilot.com",

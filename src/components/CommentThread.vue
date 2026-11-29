@@ -18,7 +18,7 @@
           @click="$emit('reply', comment.id, comment.author_name)"
           class="text-sm text-blue-600 hover:text-blue-800"
         >
-          Reply
+          {{ t('post.reply') }}
         </button>
         <button 
           @click="handleLike(comment.id)"
@@ -41,7 +41,7 @@
               d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" 
             />
           </svg>
-          <span>{{ comment.meta?.likes_count || 0 }} likes</span>
+          <span>{{ comment.meta?.likes_count || 0 }} {{ t('post.likes') }}</span>
         </button>
       </div>
 
@@ -49,14 +49,14 @@
       <div v-if="replyingTo?.id === comment.id" class="mt-4">
         <div class="p-6 bg-white rounded-lg shadow-sm" :id="`comment-${comment.id}`">
           <h3 class="mb-4 text-xl font-semibold">
-            Reply to {{ comment.author_name }}
+            {{ t('post.replyTo') }} {{ comment.author_name }}
           </h3>
           
           <button 
             @click="$emit('cancel-reply')"
             class="mb-4 text-sm text-gray-600 hover:text-gray-800"
           >
-            ← Cancel reply
+            ← {{ t('post.cancelReply') }}
           </button>
 
           <CommentForm 
@@ -101,6 +101,8 @@
 import { ref } from 'vue';
 import CommentForm from '@/components/CommentForm.vue';
 import axios from 'axios';
+import { WP_API_BASE } from '@/config';
+import { t, formatDate } from '@/i18n';
 
 defineProps({
   comment: Object,
@@ -119,22 +121,12 @@ defineProps({
 
 const emit = defineEmits(['reply', 'cancel-reply', 'submit', 'update:honeypot', 'like']);
 
-const formatDate = (dateString) => {
-  const options = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  };
-  const date = new Date(dateString);
-  return date.toLocaleDateString('en-GB', options);
-};
-
 const handleLike = async (commentId) => {
   if (comment.hasLiked) return; // Prevent multiple likes
   
   try {
     const response = await axios.post(
-      `https://blog.walterclayton.com/wp-json/wp/v2/comments/${commentId}/like`,
+      `${WP_API_BASE}/comments/${commentId}/like`,
       {},
       {
         headers: {
