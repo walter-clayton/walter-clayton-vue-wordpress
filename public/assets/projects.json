@@ -3,11 +3,13 @@
     "id": 23,
     "title": "VZ RENT",
     "subtitle": "Car Rental & Used Car Sales on the Costa Blanca",
-    "description": "VZ Rent handles car rental and used-car sales on the Costa Blanca. Built with Next.js and Supabase, in English, Spanish, French and Dutch.",
+    "description": "Car rental and used-car sales on the Costa Blanca. Next.js and Supabase, in four languages, with booking in one message.",
     "featureImage": "/assets/vzrent-logo.png",
     "website_link": "https://vzrent.com",
     "website": "vzrent.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client",
+    "badge": "latest"
   },
   {
     "id": 1,
@@ -17,7 +19,8 @@
     "featureImage": "/assets/afitpilot-logo.png",
     "website_link": "https://www.afitpilot.com",
     "website": "afitpilot.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "own"
   },
   {
     "id": 2,
@@ -27,7 +30,9 @@
     "featureImage": "/assets/akwanza-logo.png",
     "website_link": "https://www.akwanza.com",
     "website": "akwanza.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "own",
+    "badge": "parked"
   },
   {
     "id": 3,
@@ -37,7 +42,8 @@
     "featureImage": "/assets/rpe-logo.png",
     "website_link": "https://rpe.afitpilot.com/",
     "website": "rpe.afitpilot",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "own"
   },
   {
     "id": 4,
@@ -47,7 +53,8 @@
     "featureImage": "/assets/ngdata-logo.png",
     "website_link": "https://www.ngdata.com/",
     "website": "ngdata.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 5,
@@ -57,7 +64,8 @@
     "featureImage": "/assets/walterclayton-logo.png",
     "website_link": "https://www.walterclayton.com",
     "website": "walterclayton.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "own"
   },
   {
     "id": 6,
@@ -67,7 +75,8 @@
     "featureImage": "/assets/lon-logo.png",
     "website_link": "https://leagueofnations.co.uk/",
     "website": "leagueofnations.co.uk",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 7,
@@ -77,7 +86,8 @@
     "featureImage": "/assets/nttdata-logo.png",
     "website_link": "https://www.nttdata.com/",
     "website": "nttdata.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 8,
@@ -87,7 +97,8 @@
     "featureImage": "/assets/erc-logo.png",
     "website_link": "https://erc.europa.eu/",
     "website": "erc.europa.eu",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 9,
@@ -97,7 +108,8 @@
     "featureImage": "/assets/enisa-logo.png",
     "website_link": "https://www.enisa.europa.eu/",
     "website": "enisa.europa.eu",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 10,
@@ -107,7 +119,8 @@
     "featureImage": "/assets/eba-logo.png",
     "website_link": "https://www.eba.europa.eu/",
     "website": "eba.europa.eu",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 11,
@@ -117,7 +130,8 @@
     "featureImage": "/assets/esma-logo.png",
     "website_link": "https://www.esma.europa.eu/",
     "website": "esma.europa.eu",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 12,
@@ -127,7 +141,8 @@
     "featureImage": "/assets/finlight-logo.png",
     "website_link": "https://www.linkedin.com/company/finlight",
     "website": "linkedin.com/finlight",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 13,
@@ -137,7 +152,8 @@
     "featureImage": "/assets/walterclayton-1-logo.png",
     "website_link": "https://walter-clayton-100.vercel.app/",
     "website": "walter-clayton-1.00",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "own"
   },
   {
     "id": 14,
@@ -147,7 +163,8 @@
     "featureImage": "/assets/solarsisters-logo.png",
     "website_link": "https://www.solarsisters.uk/",
     "website": "solarsisters.uk",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 15,
@@ -157,7 +174,8 @@
     "featureImage": "/assets/thenest-logo.png",
     "website_link": "https://thenestbramley.com/",
     "website": "thenestbramley.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 16,
@@ -167,7 +185,8 @@
     "featureImage": "/assets/theuntamedpen-logo.png",
     "website_link": "https://theuntamedpen.com/",
     "website": "theuntamedpen.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 17,
@@ -177,7 +196,8 @@
     "featureImage": "/assets/makeartnotwaste-logo.png",
     "website_link": "https://makeartnotwaste.com/",
     "website": "makeartnotwaste.com",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 18,
@@ -187,7 +207,8 @@
     "featureImage": "/assets/buc-logo.png",
     "website_link": "https://walter-clayton.github.io/buc-rugby/index.html",
     "website": "github.io/buc-rugby",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "client"
   },
   {
     "id": 19,
@@ -197,7 +218,8 @@
     "featureImage": "/assets/somatotype-logo.png",
     "website_link": "https://walter-clayton.github.io/somatotype/",
     "website": "github.io/somatotype",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "experiment"
   },
   {
     "id": 20,
@@ -207,7 +229,8 @@
     "featureImage": "/assets/ecohoods-logo.png",
     "website_link": "https://walter-clayton.github.io/ecohoods/dashboard.html",
     "website": "github.io/ecohoods",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "experiment"
   },
   {
     "id": 21,
@@ -217,7 +240,8 @@
     "featureImage": "/assets/luluclicker-logo.png",
     "website_link": "https://walter-clayton.github.io/cookieClicker/",
     "website": "github.io/cookieClicker",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "experiment"
   },
   {
     "id": 22,
@@ -227,6 +251,7 @@
     "featureImage": "/assets/yelpcamp-logo.png",
     "website_link": "https://yelpcamp-3y3g.onrender.com/",
     "website": "yelpcamp.onrender",
-    "post_link": "#"
+    "post_link": "#",
+    "type": "experiment"
   }
 ]

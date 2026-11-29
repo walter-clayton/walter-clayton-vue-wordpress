@@ -1,56 +1,37 @@
-<!-- MyWorkSections.vue  -->
+<!-- Home: three projects on the sand band, lamp in the title, braces around the button (Figma "My work"). -->
 <template>
-    <BaseSection
-      :title="t('home.myWork.title')"
-      :subtitle="t('home.myWork.subtitle')"
-      :buttonText="t('home.myWork.button')"
-      @button-click="goToProjects"
-      id="work-section"
-    >
-      <template v-slot:header>
-          <Line/>
-          <Lamp/>
-          <Line/>
-      </template>
-      <template v-slot:content>
-              <CardComponent v-if="projects.length > 0" :projects="projects" class="flex flex-col gap-8 lg:flex-row"/>
-              <p v-else>{{ t('home.myWork.empty') }}</p>
-      </template>
-      <template v-slot:footer-left>
-          <div class="hidden lg:block">
-              <BraceLeft />
-          </div>
-      </template>
-      <template v-slot:footer-right>
-          <div class="hidden lg:block">
-              <BraceRight />
-          </div>
-      </template>
-    </BaseSection>
+  <section id="work-section" class="bg-band px-6 pt-8 pb-14 md:pt-10 md:pb-20">
+    <div class="flex flex-col items-center gap-10 md:gap-14 max-w-[1200px] mx-auto">
+      <SectionTitle :title="t('home.myWork.title')" line-on="band">
+        <Lamp class="shrink-0 text-navy" />
+      </SectionTitle>
+
+      <div v-if="projects.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-3">
+        <ProjectCard v-for="project in projects" :key="project.id" :project="project" />
+      </div>
+      <p v-else class="font-lora">{{ t('home.myWork.empty') }}</p>
+
+      <div class="flex items-end justify-center w-full text-shell">
+        <BraceLeft class="hidden lg:block shrink-0" />
+        <RouterLink :to="{ name: 'portfolio' }" class="btn-primary group shrink-0">
+          {{ t('home.myWork.button') }}
+          <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+        </RouterLink>
+        <BraceRight class="hidden lg:block shrink-0" />
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup>
-import { defineProps } from 'vue';
-import BaseSection from './BaseSection.vue';
-import CardComponent from './CardComponent.vue';
+import SectionTitle from './ui/SectionTitle.vue';
+import ProjectCard from './ProjectCard.vue';
 import Lamp from '../assets/svgs/LampSVG.vue';
-import Line from '../assets/svgs/LineSVG.vue';
 import BraceLeft from '../assets/svgs/BraceLeftSVG.vue';
 import BraceRight from '../assets/svgs/BraceRightSVG.vue';
-import { useRouter } from 'vue-router';
 import { t } from '@/i18n';
 
 defineProps({
-  projects: {
-    type: Array,
-    required: true,
-    default: () => []
-  }
+  projects: { type: Array, default: () => [] },
 });
-
-const router = useRouter(); 
-
-const goToProjects = () => {
-  router.push({ name: 'portfolio' });
-};
 </script>

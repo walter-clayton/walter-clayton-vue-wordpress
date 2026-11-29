@@ -9,7 +9,7 @@
           GitHub
         </a>
       </p>
-      <button @click="closeModal" class="px-5 py-2 mt-5 text-white rounded-md btn-primary">{{ t('comingSoon.close') }}</button>
+      <button @click="closeModal" class="mt-5 btn-primary">{{ t('comingSoon.close') }}</button>
     </div>
   </div>
 </template>

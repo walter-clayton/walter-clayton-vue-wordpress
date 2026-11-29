@@ -1,354 +1,261 @@
+<!-- Blog page body: search + filters, featured post on the band, grid of posts with "Load more". -->
 <template>
-  <div class="blog-filters">
-    <input
-      v-model="search"
-      type="search"
-      class="search-field"
-      :placeholder="t('blog.searchPlaceholder')"
-      :aria-label="t('blog.searchLabel')"
-    />
-    <div v-if="categoryPills.length" class="pills" role="group" :aria-label="t('blog.filterLabel')">
-      <button
-        type="button"
-        class="pill"
-        :class="{ active: selectedCategory === null }"
-        :aria-pressed="selectedCategory === null"
-        @click="selectCategory(null)"
-      >
-        {{ t('blog.allCategories') }}
-      </button>
-      <button
-        v-for="category in categoryPills"
-        :key="category.id"
-        type="button"
-        class="pill"
-        :class="{ active: selectedCategory === category.id }"
-        :aria-pressed="selectedCategory === category.id"
-        @click="selectCategory(category.id)"
-      >
-        {{ category.name }}
-      </button>
-    </div>
+  <div>
+    <!-- Search & filter -->
+    <section id="blog-section" class="bg-shell px-6 pt-5 pb-10">
+      <div class="flex flex-col gap-6 max-w-[1060px] mx-auto">
+        <form id="search" role="search" class="search-field" @submit.prevent="runSearch">
+          <MagnifyingGlassIcon class="w-6 h-6 shrink-0 stroke-2 text-navy" aria-hidden="true" />
+          <input
+            ref="searchInput"
+            v-model="search"
+            type="search"
+            class="flex-1 min-w-0 bg-transparent font-lora italic text-base md:text-[19px] text-navy placeholder:text-taupe outline-none"
+            :placeholder="t('blog.searchPlaceholder')"
+            :aria-label="t('blog.searchLabel')"
+          />
+          <button type="submit" class="hidden sm:block shrink-0 px-5 py-2.5 rounded-full bg-navy text-paper font-sans font-extrabold text-[15px] leading-none hover:opacity-90">
+            {{ t('blog.searchButton') }}
+          </button>
+        </form>
+
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div v-if="pills.length" class="flex flex-wrap gap-2.5" role="group" :aria-label="t('blog.filterLabel')">
+            <button type="button" class="tag" :class="{ 'is-active': !category }" :aria-pressed="!category" @click="selectCategory('')">
+              {{ t('blog.allCategories') }}
+            </button>
+            <button
+              v-for="pill in pills"
+              :key="pill.ids"
+              type="button"
+              class="tag"
+              :class="{ 'is-active': category === pill.ids }"
+              :aria-pressed="category === pill.ids"
+              @click="selectCategory(pill.ids)"
+            >
+              {{ pill.name }}
+            </button>
+          </div>
+          <label class="relative self-start md:self-auto shrink-0 font-sans font-bold text-sm text-navy">
+            <span class="sr-only">{{ t('blog.sortLabel') }}</span>
+            <select v-model="order" class="appearance-none bg-transparent pr-4 cursor-pointer outline-none" @change="reload">
+              <option value="desc">{{ t('blog.newest') }}</option>
+              <option value="asc">{{ t('blog.oldest') }}</option>
+            </select>
+            <span class="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none" aria-hidden="true">▾</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured post: the newest one, shown when not searching -->
+    <template v-if="featured">
+      <WaveDivider from="shell" to="band" flip />
+      <section class="bg-band px-6 pt-2.5 pb-8">
+        <article v-reveal class="featured relative flex flex-col md:flex-row md:items-center gap-6 md:gap-12 max-w-[1060px] mx-auto p-5 md:pl-6 md:pr-12 md:py-6 bg-paper rounded-[20px] shadow-card">
+          <img v-if="featured.image" :src="featured.image" alt="" class="object-cover w-full md:w-[52%] h-[220px] md:h-[320px] rounded-lg shrink-0" />
+          <div class="flex flex-col items-start gap-4">
+            <StatusLabel small>{{ t('blog.featured') }}<template v-if="featured.category"> · {{ featured.category }}</template></StatusLabel>
+            <h2 class="font-sans font-light text-[26px] md:text-[34px] leading-[1.25] text-navy">
+              <RouterLink :to="{ name: 'post', params: { slug: featured.slug } }" class="card-link" v-html="featured.title"></RouterLink>
+            </h2>
+            <time :datetime="featured.date" class="font-lora text-sm text-navy">{{ formatDate(featured.date) }}</time>
+            <p class="font-lora text-base leading-[1.6] text-navy">{{ featured.excerpt }}</p>
+            <span class="font-sans font-bold text-[15px] text-slate" aria-hidden="true">{{ t('blog.readArticle') }} →</span>
+          </div>
+        </article>
+      </section>
+      <WaveDivider from="band" to="shell" />
+    </template>
+
+    <!-- Posts -->
+    <section class="bg-shell px-6 pt-4 pb-12">
+      <div class="flex flex-col items-center gap-9 max-w-[1200px] mx-auto">
+        <div v-if="gridPosts.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-2 lg:grid-cols-3 items-start">
+          <BlogCard v-for="post in gridPosts" :key="post.id" :post="post" />
+        </div>
+
+        <p v-if="loading" class="font-lora">{{ t('blog.loading') }}</p>
+        <div v-else-if="loadError" class="flex flex-col items-center gap-4 font-lora text-center">
+          <p>{{ t('blog.error') }}</p>
+          <button type="button" class="btn-secondary" @click="reload">{{ t('blog.retry') }}</button>
+        </div>
+        <div v-else-if="!posts.length" class="flex flex-col items-center gap-4 font-lora text-center">
+          <p>{{ hasFilters ? t('blog.noResults') : t('blog.empty') }}</p>
+          <button v-if="hasFilters" type="button" class="btn-secondary" @click="clearFilters">{{ t('blog.clearFilters') }}</button>
+          <button v-else-if="locale !== 'en'" type="button" class="btn-secondary" @click="setLocale('en')">{{ t('blog.showEnglish') }}</button>
+        </div>
+
+        <button v-if="hasMore && !loading" type="button" class="btn-secondary" :disabled="loadingMore" @click="loadMore">
+          {{ loadingMore ? t('blog.loading') : t('blog.loadMore') }}
+        </button>
+      </div>
+    </section>
   </div>
-  <section v-if="posts.length > 0">
-    <article v-for="post in posts" :key="post.id" class="main-article">
-      <img v-if="post.featuredImage" :src="post.featuredImage" alt="Featured Image" class="featured-image"/>
-      <h3 v-html="post.title.rendered" class="title"></h3>
-      <span class="date">{{ formatDate(post.date) }}</span>
-      <div v-html="post.excerpt.rendered" class="excerpt"></div>
-      <router-link :to="{ name: 'post', params: { slug: post.slug }}" class="read-link">
-        {{ t('blog.readMore') }} <span aria-hidden="true">→</span>
-      </router-link>
-    </article>
-  </section>
-  <div class="no-post" v-else-if="!loading && hasFilters">
-    <p>{{ t('blog.noResults') }}</p>
-    <button class="read-more show-english" @click="clearFilters">{{ t('blog.clearFilters') }}</button>
-  </div>
-  <div class="no-post" v-else-if="!loading">
-    <p>{{ t('blog.empty') }}</p>
-    <button v-if="locale !== 'en'" class="read-more show-english" @click="setLocale('en')">
-      {{ t('blog.showEnglish') }}
-    </button>
-  </div>
-  <p class="no-post" v-else>{{ t('blog.loading') }}</p>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
-import axios from 'axios';
-import { WP_API_BASE } from '@/config';
-import { locale, setLocale, t, formatDate, categoryIdsByLanguage, categoriesForLanguage } from '@/i18n';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { useRoute } from 'vue-router';
+import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
+import BlogCard from './BlogCard.vue';
+import StatusLabel from './ui/StatusLabel.vue';
+import WaveDivider from './ui/WaveDivider.vue';
+import { fetchPosts, categoryPills } from '@/blogApi';
+import { locale, setLocale, t, formatDate } from '@/i18n';
 
+const PAGE_SIZE = 9;
+
+const route = useRoute();
+const searchInput = ref(null);
 const posts = ref([]);
+const total = ref(0);
+const pills = ref([]);
 const loading = ref(true);
+const loadingMore = ref(false);
+const loadError = ref(false);
 const search = ref('');
-const selectedCategory = ref(null);
-const categoryPills = ref([]);
-const maxExcerptLength = 150;
-let allCategories = [];
-let categoriesRequest = null;
+const category = ref('');
+const order = ref('desc');
 let latestRequest = 0;
-let observer = null;
 let searchTimer = null;
 
-const hasFilters = computed(() => Boolean(search.value.trim() || selectedCategory.value));
+const hasFilters = computed(() => Boolean(search.value.trim() || category.value));
+// The newest post gets the featured slot, unless the reader is searching or reading oldest-first.
+const showFeatured = computed(() => !search.value.trim() && order.value === 'desc');
+const featured = computed(() => (showFeatured.value ? posts.value[0] : null));
+const gridPosts = computed(() => (showFeatured.value ? posts.value.slice(1) : posts.value));
+const hasMore = computed(() => posts.value.length < total.value);
 
-// Categories are fetched once and reused when the language changes.
-const getCategoriesByLanguage = () => {
-  if (!categoriesRequest) {
-    categoriesRequest = axios
-      .get(`${WP_API_BASE}/categories`, { params: { per_page: 100, _fields: 'id,slug,name,count' } })
-      .then((response) => {
-        allCategories = response.data;
-        return categoryIdsByLanguage(response.data);
-      })
-      .catch((error) => {
-        categoriesRequest = null;
-        throw error;
-      });
-  }
-  return categoriesRequest;
-};
+const query = (offset, perPage) => ({
+  lang: locale.value,
+  search: search.value,
+  category: category.value,
+  order: order.value,
+  offset,
+  perPage,
+});
 
-// Builds the post query for one language, or null when that language has no categories yet.
-const postParamsFor = (lang, byLang) => {
-  if (lang === 'en') {
-    const otherLanguages = [...byLang.fr, ...byLang.es];
-    return otherLanguages.length ? { categories_exclude: otherLanguages.join(',') } : {};
-  }
-  return byLang[lang].length ? { categories: byLang[lang].join(',') } : null;
-};
-
-const fetchPosts = async () => {
+const reload = async () => {
   const requestId = ++latestRequest;
-  const lang = locale.value;
+  clearTimeout(searchTimer);
   loading.value = true;
+  loadError.value = false;
   try {
-    const byLang = await getCategoriesByLanguage();
-    if (requestId === latestRequest) categoryPills.value = categoriesForLanguage(allCategories, lang);
-
-    let params = postParamsFor(lang, byLang);
-    if (params) {
-      const query = search.value.trim();
-      // A pill is always one of this language's categories, so it narrows the language filter.
-      if (selectedCategory.value) params = { ...params, categories: String(selectedCategory.value) };
-      if (query) params = { ...params, search: query };
-    }
-    // _embed returns the featured image with each post, so the list needs a single request.
-    const postsData = params
-      ? (await axios.get(`${WP_API_BASE}/posts/`, { params: { ...params, _embed: 'wp:featuredmedia' } })).data
-      : [];
-
-    for (const post of postsData) {
-      post.featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url || null;
-      post.excerpt.rendered = truncateExcerpt(post.excerpt.rendered);
-    }
-
-    if (requestId !== latestRequest) return; // a newer language was chosen meanwhile
-    posts.value = postsData;
+    // One extra post on the first page fills the featured slot and keeps the grid rows full.
+    const result = await fetchPosts(query(0, showFeatured.value ? PAGE_SIZE + 1 : PAGE_SIZE));
+    if (requestId !== latestRequest) return; // a newer search or language replaced this one
+    posts.value = result.posts;
+    total.value = result.total;
   } catch (error) {
     console.error('Error fetching posts:', error);
-    if (requestId === latestRequest) posts.value = [];
+    if (requestId === latestRequest) {
+      posts.value = [];
+      total.value = 0;
+      loadError.value = true;
+    }
   } finally {
     if (requestId === latestRequest) loading.value = false;
   }
-  await nextTick(); // Wait for the DOM to update
-  observeArticles();
 };
 
-const truncateExcerpt = (excerpt) => {
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = excerpt;
-  const text = tempDiv.textContent || tempDiv.innerText || "";
-  if (text.length > maxExcerptLength) {
-    return text.substring(0, maxExcerptLength) + '...';
+const loadMore = async () => {
+  const requestId = latestRequest;
+  loadingMore.value = true;
+  try {
+    const result = await fetchPosts(query(posts.value.length, PAGE_SIZE));
+    if (requestId === latestRequest) posts.value = [...posts.value, ...result.posts];
+  } catch (error) {
+    console.error('Error fetching more posts:', error);
+  } finally {
+    loadingMore.value = false;
   }
-  return text;
 };
 
-const observeArticles = () => {
-  if (!observer) {
-    observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const ratio = entry.intersectionRatio;
-        entry.target.style.opacity = ratio;
-        entry.target.style.transform = `translateY(${20 * (1 - ratio)}px)`;
-      });
-    }, {
-      threshold: Array.from({ length: 101 }, (_, i) => i / 100)  // Set thresholds at every percentage from 0 to 1
-    });
+const loadPills = async () => {
+  try {
+    pills.value = await categoryPills(locale.value);
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    pills.value = [];
   }
-  observer.disconnect();
-  document.querySelectorAll('.main-article').forEach(article => observer.observe(article));
 };
 
-const selectCategory = (id) => {
-  selectedCategory.value = id;
-  fetchPosts();
+const runSearch = () => reload();
+
+const selectCategory = (ids) => {
+  category.value = ids;
+  reload();
 };
 
 const clearFilters = () => {
   search.value = '';
-  selectedCategory.value = null;
-  fetchPosts();
+  category.value = '';
+  reload();
 };
 
-// Wait for the user to stop typing before querying WordPress.
+const focusSearchIfAsked = async () => {
+  if (route.hash !== '#search') return;
+  await nextTick();
+  searchInput.value?.focus({ preventScroll: true });
+};
+
+// Search as the reader types, once they pause.
 watch(search, () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(fetchPosts, 400);
+  searchTimer = setTimeout(reload, 400);
 });
 
-onMounted(fetchPosts);
 watch(locale, () => {
-  selectedCategory.value = null; // category ids differ per language
-  fetchPosts();
+  category.value = ''; // category ids differ per language
+  loadPills();
+  reload();
 });
-onBeforeUnmount(() => {
-  clearTimeout(searchTimer);
-  observer?.disconnect();
+
+watch(() => route.hash, focusSearchIfAsked);
+
+onMounted(() => {
+  loadPills();
+  reload();
+  focusSearchIfAsked();
 });
+
+onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
-
-<style scoped lang="scss">
-.blog-filters {
-  width: 95%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-top: 20px;
+<style scoped>
+.search-field {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 16px;
+  padding: 14px 16px 14px 22px;
+  border-radius: 999px;
+  background: #fefefd;
+  box-shadow: 0 2px 10px 0 rgba(33, 38, 51, 0.1);
+  transition: box-shadow 0.2s;
 }
-
-.search-field {
-  width: 100%;
-  max-width: 480px;
-  padding: 10px 20px;
-  border: 1px solid #ddd;
-  border-radius: 25px;
-  background: white;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-
-  &:focus {
-    border-color: #507A95;
+@media (min-width: 768px) {
+  .search-field {
+    padding: 20px 24px 20px 28px;
   }
 }
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+.search-field:focus-within {
+  box-shadow: 0 0 0 2px #507a95, 0 2px 10px 0 rgba(33, 38, 51, 0.1);
+}
+/* Hide the browser's own clear button so the field matches the design. */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
-.pill {
-  padding: 6px 16px;
-  border: 1px solid #507A95;
-  border-radius: 25px;
-  background: white;
-  color: #507A95;
-  font-size: 0.9em;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-
-  &:hover,
-  &.active {
-    background: #507A95;
-    color: white;
-  }
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
 }
-
-section {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  width: 95%;
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px 0;
+.featured:hover .card-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
-
-@media screen and (max-width: 992px) {
-  section {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media screen and (max-width: 768px) {
-  section {
-    grid-template-columns: 1fr;
-  }
-}
-
-.main-article {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 20px;
-  background-color: white;
-  border: 1px solid #ddd;
-  box-sizing: border-box;
-  border-radius: 25px; 
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.no-post {
-  text-align: center;
-  margin-top: 20px;
-}
-
-@media screen and (max-width: 768px) {
-  .main-article {
-    margin-left: 15px;
-    margin-right: 15px;
-  }
-}
-
-.featured-image {
-  width: 100%;
-  height: 200px; /* Fixed height for images */
-  object-fit: scale-down;
-  margin-bottom: 15px;
-}
-
-.title {
-  font-size: 24px;
-  line-height: 1.5;
-  margin: 0 0 10px 0;
-  height: 110px;
-  display: flex;
-  align-items: center;
-}
-
-@media screen and (max-width: 768px) {
-  .title {
-    font-size: 20px;
-  }
-}
-
-.date {
-  color: rgba(12, 17, 43, 0.9);
-  font-size: 0.9em;
-  font-weight: 300;
-  margin-bottom: 10px;
-}
-
-.excerpt {
-  line-height: 1.5em;
-  color: rgba(12, 17, 43, 0.8);
-  flex-grow: 1;
-  margin-bottom: 20px;
-}
-
-.show-english {
-  margin-top: 12px;
-  cursor: pointer;
-}
-
-.read-link {
-  color: #507A95;
-  font-weight: 600;
-  align-self: flex-start;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.read-more {
-  background: #507A95;
-  border-radius: 25px;
-  padding: 10px 20px;
-  color: white;
-  align-self: flex-start;
-}
-
 </style>

@@ -1,26 +1,23 @@
-<!-- NowBuildingSection.vue -->
+<!-- Home: what Walter is building full time (Figma "Now building"). -->
 <template>
-  <BaseSection :title="t('home.nowBuilding.title')" id="now-building-section">
-    <template v-slot:content>
-      <article class="flex flex-col items-center max-w-xl p-6 text-center transition bg-white rounded-lg shadow-md hover:shadow-lg">
-        <img src="/assets/afitpilot-logo.png" alt="Afitpilot logo" class="object-scale-down w-full h-12 mb-4" />
-        <p class="my-4 text-sm leading-relaxed">{{ t('home.nowBuilding.body') }}</p>
-        <a
-          href="https://www.afitpilot.com"
-          class="flex items-center justify-center p-1 mt-4 text-sm transition bg-[#F3F0EB] rounded-full font-avenir hover:bg-[#202733] hover:text-white"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ArrowRightStartOnRectangleIcon class="w-6 h-4" />
-          <span class="p-1">afitpilot.com</span>
-        </a>
+  <section id="now-building-section" class="bg-shell px-6 pt-10 pb-16 md:pt-[60px] md:pb-[90px]">
+    <div class="flex flex-col items-center gap-10 md:gap-14 max-w-[1200px] mx-auto">
+      <SectionTitle :title="t('home.nowBuilding.title')" :subtitle="t('home.nowBuilding.subtitle')" />
+      <article v-reveal class="flex flex-col items-start gap-[22px] w-full px-6 py-8 md:pl-14 md:pr-16 md:py-12 bg-paper rounded-lg shadow-card">
+        <StatusLabel color="turquoise">{{ t('status.fullTime') }}</StatusLabel>
+        <img src="/assets/afitpilot-logo.png" alt="Afitpilot" class="object-contain object-left w-[240px] md:w-[300px] h-[60px] md:h-[76px]" />
+        <p class="font-lora text-base md:text-lg leading-[1.65] text-navy">{{ t('home.nowBuilding.body') }}</p>
+        <div class="pt-1.5">
+          <LinkPill href="https://www.afitpilot.com" label="afitpilot.com" />
+        </div>
       </article>
-    </template>
-  </BaseSection>
+    </div>
+  </section>
 </template>
 
 <script setup>
-import { ArrowRightStartOnRectangleIcon } from '@heroicons/vue/24/outline';
-import BaseSection from './BaseSection.vue';
+import SectionTitle from './ui/SectionTitle.vue';
+import StatusLabel from './ui/StatusLabel.vue';
+import LinkPill from './ui/LinkPill.vue';
 import { t } from '@/i18n';
 </script>

@@ -4,10 +4,11 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px; /* keeps anchored sections clear of the fixed nav */
 }
 
 body {
-  @apply font-lora text-[#202733] text-base bg-[#EEEAE2];
+  @apply font-lora text-navy text-base bg-shell;
   min-height: 100%;
 }
 
@@ -16,19 +17,68 @@ a, a:visited {
   text-decoration: none;
 }
 
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans;
+  }
+}
+
 @layer components {
+  /* Pill buttons from the Figma "Button" component */
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-[26px] py-[14px] rounded-full border font-sans font-extrabold text-[17px] leading-none cursor-pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
   .btn-primary {
-    @apply text-lg font-bold bg-[#202733] text-white rounded-full font-avenir !important;
+    @apply bg-navy text-paper border-navy;
+  }
+  .btn-primary:hover {
+    @apply bg-transparent text-navy -translate-y-0.5 shadow-lg;
   }
   .btn-secondary {
-    @apply px-5 py-2 m-2 text-lg font-bold bg-transparent text-[#202733] border border-[#202733] rounded-full font-avenir;
+    @apply bg-transparent text-navy border-navy;
   }
+  .btn-secondary:hover {
+    @apply bg-navy text-paper -translate-y-0.5 shadow-lg;
+  }
+
+  /* Filter pills (Figma "Tag") */
+  .tag {
+    @apply px-[18px] py-[9px] rounded-full border font-sans font-bold text-sm leading-none whitespace-nowrap cursor-pointer bg-paper border-band text-navy;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .tag:hover {
+    @apply border-navy;
+  }
+  .tag.is-active {
+    @apply bg-navy border-navy text-paper;
+  }
+
+  /* Small uppercase label next to a coloured dot */
+  .eyebrow {
+    @apply font-sans font-bold text-xs uppercase tracking-[0.1em] text-taupe;
+  }
+
   .container {
     @apply px-4 mx-auto;
   }
-}
-@layer components {
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-avenir;
+
+  /* Fade-in used by v-reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }
