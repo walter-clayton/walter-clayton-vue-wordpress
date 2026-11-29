@@ -3,6 +3,7 @@ import { Bars3Icon } from '@heroicons/vue/24/outline';
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import Logo from './icons/IconLogo.vue';
+import { LOCALES, locale, setLocale, t } from '@/i18n';
 
 const isMenuOpen = ref(false);
 const showNavbar = ref(true);
@@ -65,27 +66,42 @@ onBeforeUnmount(() => {
               to="/"
               :class="`px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/' ? 'underline' : ''}`"
             >
-              HOME
+              {{ t('nav.home') }}
             </RouterLink>
             <RouterLink
               to="/blog"
               :class="`px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/blog' ? 'underline' : ''}`"
             >
-              BLOG
+              {{ t('nav.blog') }}
             </RouterLink>
             <RouterLink
               to="/portfolio"
               :class="`px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/portfolio' ? 'underline' : ''}`"
             >
-              PORTFOLIO
+              {{ t('nav.portfolio') }}
             </RouterLink>
             <RouterLink
               to="/about"
               :class="`px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/about' ? 'underline' : ''}`"
             >
-              ABOUT
+              {{ t('nav.about') }}
             </RouterLink>
           </div>
+        </div>
+
+        <!-- Language switcher (desktop) -->
+        <div class="items-center hidden space-x-2 text-sm sm:flex" aria-label="Language">
+          <template v-for="(lang, index) in LOCALES" :key="lang">
+            <span v-if="index > 0" aria-hidden="true" class="text-[#837D74]">·</span>
+            <button
+              type="button"
+              @click="setLocale(lang)"
+              :aria-pressed="locale === lang"
+              :class="`px-1 uppercase ${locale === lang ? 'font-bold text-[#202733]' : 'text-[#837D74] hover:text-[#202733]'}`"
+            >
+              {{ lang }}
+            </button>
+          </template>
         </div>
 
         <!-- Mobile menu button in top right -->
@@ -126,29 +142,41 @@ onBeforeUnmount(() => {
           to="/"
           :class="`block px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/' ? 'underline' : ''}`"
         >
-          HOME
+          {{ t('nav.home') }}
         </RouterLink>
         <RouterLink
           @click="toggleMenu"
           to="/blog"
           :class="`block px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/blog' ? 'underline' : ''}`"
         >
-          BLOG
+          {{ t('nav.blog') }}
         </RouterLink>
         <RouterLink
           @click="toggleMenu"
           to="/portfolio"
           :class="`block px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/portfolio' ? 'underline' : ''}`"
         >
-          PORTFOLIO
+          {{ t('nav.portfolio') }}
         </RouterLink>
         <RouterLink
           @click="toggleMenu"
           to="/about"
           :class="`block px-3 py-2 text-base font-medium hover:font-bold hover:underline ${route.path === '/about' ? 'underline' : ''}`"
         >
-          ABOUT
+          {{ t('nav.about') }}
         </RouterLink>
+        <div class="flex px-3 pt-2 space-x-3 text-sm" aria-label="Language">
+          <button
+            v-for="lang in LOCALES"
+            :key="lang"
+            type="button"
+            @click="setLocale(lang); toggleMenu()"
+            :aria-pressed="locale === lang"
+            :class="`uppercase ${locale === lang ? 'font-bold underline' : 'text-[#837D74]'}`"
+          >
+            {{ lang }}
+          </button>
+        </div>
       </div>
     </div>
   </nav>

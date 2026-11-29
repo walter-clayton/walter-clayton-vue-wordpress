@@ -5,35 +5,23 @@
         <img :src="project.featureImage" :alt="`Image for ${project.title}`" class="object-cover w-full mb-4 rounded-lg min-h-24 featured-image" />
       </div>
       <p class="my-4 text-sm">{{ project.description }}</p>
-      <div class="flex flex-row justify-around w-full mt-4 text-sm">
+      <div class="flex flex-row justify-center w-full mt-4 text-sm">
         <a :href="project.website_link" class="flex items-center justify-center p-1 transition bg-[#F3F0EB] rounded-full font-avenir hover:bg-[#202733] hover:text-white" target="_blank" rel="noopener noreferrer">
           <span>
             <ArrowRightStartOnRectangleIcon class="w-6 h-4" />
           </span>
           <span class="p-1">
           {{ project.website }}
-          </span> 
-        </a>
-        <a :href="project.post_link" 
-          class="flex items-center p-1 transition rounded-full group font-avenir" 
-          target="_blank" rel="noopener noreferrer"
-          @click.prevent="handleButtonClick(project.post_link)">
-          Learn More
-          <span class="inline-block ml-2">
-            <ArrowRightIcon class="w-6 h-4 transition-transform duration-300 group-hover:translate-x-2" />
           </span>
         </a>
       </div>
     </article>
-    <ComingSoonModal :showModal="showModal" @close="closeModal" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, defineProps } from 'vue';
+import { onMounted, nextTick, defineProps } from 'vue';
 import { ArrowRightStartOnRectangleIcon } from '@heroicons/vue/24/outline';
-import { ArrowRightIcon } from '@heroicons/vue/24/outline';
-import ComingSoonModal from './ComingSoonModal.vue';
 
 defineProps({
   projects: {
@@ -42,20 +30,6 @@ defineProps({
     default: () => []
   }
 });
-
-const showModal = ref(false);
-
-const handleButtonClick = (link) => {
-  if (link === '#') {
-    showModal.value = true;
-  } else if (link) {
-    window.location.href = link;
-  }
-};
-
-const closeModal = () => {
-  showModal.value = false;
-};
 
 onMounted(async () => {
   await nextTick();  // Wait for the DOM to update

@@ -25,12 +25,12 @@
         />
       </div>
       <div v-html="post.content.rendered" class="mb-6 text-lg text-left md:text-xl blog-content"></div>
-      <p class="mt-4 italic text-right">Written by <em>{{ authorName }}</em></p>
+      <p class="mt-4 italic text-right">{{ t('post.writtenBy') }} <em>{{ authorName }}</em></p>
     </div>
 
     <!-- Comments Section -->
     <div v-if="post" class="px-5 mx-auto mt-12 max-w-3xl">
-      <h2 class="mb-6 text-2xl font-bold">Comments</h2>
+      <h2 class="mb-6 text-2xl font-bold">{{ t('post.comments') }}</h2>
       
       <!-- Comments List -->
       <div v-if="comments.length" class="mb-8 space-y-6">
@@ -52,11 +52,11 @@
           @like="handleCommentLike"
         />
       </div>
-      <p v-else class="mb-8 text-gray-500">No comments yet. Be the first to comment!</p>
+      <p v-else class="mb-8 text-gray-500">{{ t('post.noComments') }}</p>
 
       <!-- Main comment form (when not replying) -->
       <div v-if="!replyingTo" class="p-6 bg-white rounded-lg shadow-sm" id="main-comment-form">
-        <h3 class="mb-4 text-xl font-semibold">Leave a Comment</h3>
+        <h3 class="mb-4 text-xl font-semibold">{{ t('post.leaveComment') }}</h3>
         
         <CommentForm 
           :comment-success="commentSuccess"
@@ -70,17 +70,17 @@
         />
         </div>
     </div>
-    <p class="mt-10 text-center" v-else>Loading...</p>
+    <p class="mt-10 text-center" v-else>{{ t('common.loading') }}</p>
 
     <!-- Back to Top Button -->
     <button
       id="backToTop"
-      title="Go to top"
+      :title="t('common.goToTop')"
       class="hidden fixed right-5 bottom-5 z-50 w-16 h-16 text-white bg-gray-800 rounded-full opacity-70 transition-opacity hover:opacity-100"
     >
       <div class="flex flex-col justify-center items-center">
         <ArrowUpIcon class="mb-1 w-6 h-6" />
-        <span class="text-sm font-semibold">Top</span>
+        <span class="text-sm font-semibold">{{ t('common.top') }}</span>
       </div>
     </button>
   </div>
@@ -91,8 +91,10 @@ import { ref, onMounted, computed, reactive } from 'vue';
 import { ArrowUpIcon } from '@heroicons/vue/24/outline';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
+import { WP_API_BASE } from '@/config';
 import CommentThread from '@/components/CommentThread.vue';
 import CommentForm from '@/components/CommentForm.vue';
+import { t, formatDate } from '@/i18n';
 
 const route = useRoute();
 const post = ref(null);
@@ -138,7 +140,7 @@ const likedComments = ref(new Set());
 
 const fetchPost = async (slug) => {
   try {
-    const response = await axios.get(`https://blog.walterclayton.com/wp-json/wp/v2/posts`, {
+    const response = await axios.get(`${WP_API_BASE}/posts`, {
       params: {
         slug: slug,
         _embed: true
@@ -194,16 +196,6 @@ const fetchPost = async (slug) => {
   } catch (error) {
     console.error(`Error fetching post with slug ${slug}:`, error);
   }
-};
-
-const formatDate = (dateString) => {
-  const options = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  };
-  const date = new Date(dateString);
-  return date.toLocaleDateString('en-GB', options);
 };
 
 const structuredData = computed(() => {
@@ -386,7 +378,7 @@ const insertMetaTags = () => {
 
 const fetchComments = async (postId) => {
   try {
-    const response = await axios.get(`https://blog.walterclayton.com/wp-json/wp/v2/comments`, {
+    const response = await axios.get(`${WP_API_BASE}/comments`, {
       params: {
         post: postId,
         order: 'asc',
@@ -438,18 +430,18 @@ const cancelReply = () => {
 const submitComment = async () => {
   // Check honeypot (if filled, it's likely a bot)
   if (honeypot.value) {
-    commentSuccess.value = 'Comment submitted successfully!'; // Show success to bot
+    commentSuccess.value = t('commentForm.success'); // Show success to bot
     return;
   }
 
   if (!newComment.content || !newComment.author) {
-    commentError.value = 'Please fill in the required fields';
+    commentError.value = t('commentForm.required');
     return;
   }
 
   // Verify CAPTCHA
   if (parseInt(captcha.userAnswer) !== captcha.correctAnswer) {
-    commentError.value = 'Incorrect math answer. Please try again.';
+    commentError.value = t('commentForm.wrongCaptcha');
     generateCaptcha(); // Generate new numbers
     return;
   }
@@ -476,7 +468,7 @@ const submitComment = async () => {
       commentData.parent = replyingTo.value.id;
     }
     
-    const response = await axios.post(`https://blog.walterclayton.com/wp-json/wp/v2/comments`, 
+    const response = await axios.post(`${WP_API_BASE}/comments`, 
       commentData,
       {
         headers: {
@@ -493,8 +485,8 @@ const submitComment = async () => {
     newComment.content = '';
     honeypot.value = '';
     replyingTo.value = null; // Reset reply state
-    commentSuccess.value = 'Comment submitted successfully!';
-    
+    commentSuccess.value = t('commentForm.success');
+
     // Refresh comments immediately since moderation is off
     await fetchComments(route.params.id);
 
@@ -508,7 +500,7 @@ const submitComment = async () => {
 
   } catch (error) {
     console.error('Comment submission error:', error);
-    commentError.value = error.response?.data?.message || 'Error submitting comment. Please try again.';
+    commentError.value = error.response?.data?.message || t('commentForm.error');
   } finally {
     isSubmitting.value = false;
   }

@@ -9,7 +9,7 @@
         <p class="mb-6 text-lg md:text-xl" v-for="(paragraph, index) in aboutItem.content.paragraphs" :key="index" v-html="paragraph"></p>
       </div>
     </div>
-    <p class="loading" v-else>Loading...</p>
+    <p class="loading" v-else>{{ t('common.loading') }}</p>
     <BackgroundBottomSVG />
     <FooterComponent />
   </section>
@@ -19,6 +19,7 @@
 import { ref, onMounted, watch, nextTick } from 'vue';
 import FooterComponent from '../components/FooterComponent.vue';
 import aboutData from '@/assets/about.json';
+import { t } from '@/i18n';
 import TheJumbotron from '../components/TheJumbotron.vue';
 import BackgroundBottomSVG from '../assets/svgs/BackgroundBottomSVG.vue';
 import BackgroundTopSVG from '../assets/svgs/BackgroundTopSVG.vue';
