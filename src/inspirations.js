@@ -50,6 +50,11 @@ export default [
         position: 'center 25%',
         credit: 'Concept art for the island lair, The Incredibles © Disney/Pixar',
       },
+      {
+        src: '/assets/inspirations/mid-century-building.jpg',
+        position: 'center',
+        credit: 'The real thing: mid-century modern in the desert',
+      },
     ],
   },
 ];
