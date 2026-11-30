@@ -1,20 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+// Hero button links: "#id" scrolls on the page, "/path" opens another page, "https://" opens a new tab.
+// Button text lives in src/messages.js (hero.<route>.buttons), in the same order.
+const LINKEDIN = 'https://www.linkedin.com/in/walter-clayton-2b50b4191/';
+
 const routes = [
   {
     path: '/',
     name: 'home',
     component: () => import('../views/HomeView.vue'),
     meta: {
-      title: ["WALTER CLAYTON"],
-      subtitle: 'Bridging the gap between technology and fitness.',
-      description: "I build custom websites that captivate your audience and deliver measurable results. Let's craft a digital experience that helps your business grow.",
-      buttons: [
-        { text: 'Discover My Portfolio', link: '#work-section' },
-        { text: 'Request a Free Consultation', link: '#ComingSoon' }
-      ],
-      svg: 'HomeSVG'
-    }
+      title: ['WALTER CLAYTON'],
+      description: 'Walter Clayton builds Afitpilot, a platform that closes the gap between good AI programming and good coaching.',
+      buttons: [{ link: '#work-section' }, { link: LINKEDIN }],
+      svg: 'HomeSVG',
+    },
   },
   {
     path: '/portfolio',
@@ -22,12 +22,8 @@ const routes = [
     component: () => import('../views/PortfolioView.vue'),
     meta: {
       title: ['Featured Work'],
-      subtitle: "Showcasing my web solutions and creative endeavors.",
-      description: "I design websites and apps that bring ideas to life and help businesses succeed.",
-      buttons: [
-        { text: 'View My Portfolio', link: '#portfolio-section' },
-        { text: 'Discover My Skills', link: '#ComingSoon' }
-      ]
+      description: 'Afitpilot, VZ Rent and 20 more projects: own products, client work and experiments.',
+      buttons: [{ link: '#portfolio-section' }, { link: '/about' }],
     },
   },
   {
@@ -36,12 +32,8 @@ const routes = [
     component: () => import('../views/BlogView.vue'),
     meta: {
       title: ['Digital Diary'],
-      subtitle: 'Training science, product building, and more…',
-      description: "Read about my latest thoughts on web development and project updates.",
-      buttons: [
-        { text: 'Explore All Blog Posts', link: '#blog-section' },
-        { text: 'Get the Latest Updates', link: '#ComingSoon' }
-      ]
+      description: 'Training science, product building, and more, in English and French.',
+      buttons: [{ link: '#blog-section' }, { link: '/blog#search' }],
     },
   },
   {
@@ -50,35 +42,35 @@ const routes = [
     component: () => import('../views/AboutView.vue'),
     meta: {
       title: ['Shaping Digital Experiences'],
-      subtitle: 'From Self-Taught Coder to Web Architect',
-      description: "I started as a self-taught coder and grew into a web architect, driven by curiosity and a passion for problem-solving. Every project I take on is an opportunity to create something meaningful for businesses.",
-      buttons: [
-        { text: 'Read My Full Story', link: '#story-section' },
-        { text: 'See My Work in Action', link: '#ComingSoon' }
-      ]
+      description: 'From self-taught coder to web architect: the story behind Afitpilot and Akwanza.',
+      buttons: [{ link: '#story-section' }, { link: '/portfolio' }],
     },
   },
   {
     path: '/post/:slug',
     name: 'post',
-    component: () => import('../components/ThePost.vue')
-  }
+    component: () => import('../components/ThePost.vue'),
+  },
+  // Unknown addresses go home instead of showing a blank page.
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
+
+// Pages fade out and in (see App.vue); scroll once the new page is on screen.
+const PAGE_TRANSITION_MS = 200;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition;
-    } else if (to.hash) {
-      return {
-        el: to.hash,
-        behavior: 'smooth',
-      };
-    } else {
-      return { top: 0 };
+  async scrollBehavior(to, from, savedPosition) {
+    if (to.path === from.path && to.hash) return { el: to.hash, behavior: 'smooth' };
+    if (to.path !== from.path) await wait(PAGE_TRANSITION_MS);
+    if (savedPosition) return savedPosition;
+    if (to.hash) {
+      await wait(120); // let the page render its sections first
+      return { el: to.hash, behavior: 'smooth' };
     }
+    return { top: 0 };
   },
 });
 

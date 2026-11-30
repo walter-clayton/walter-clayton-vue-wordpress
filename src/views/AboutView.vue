@@ -19,11 +19,17 @@
         <SectionTitle :title="t('about.inspirations.title')" :subtitle="t('about.inspirations.subtitle')" />
         <div class="grid w-full gap-6 md:gap-7 sm:grid-cols-2 lg:grid-cols-4">
           <article
-            v-for="item in t('about.inspirations.items')"
+            v-for="(item, index) in t('about.inspirations.items')"
             :key="item.name"
-            v-reveal
-            class="flex flex-col items-center gap-4 px-6 pt-6 pb-7 text-center bg-paper rounded-lg shadow-card"
+            v-reveal="(index % 4) * 100"
+            class="lift flex flex-col items-center gap-4 px-6 pt-6 pb-7 text-center bg-paper rounded-lg shadow-card"
           >
+            <figure v-if="inspirations[index]?.image" class="w-full -mt-1">
+              <div class="zoom-img rounded-md">
+                <img :src="inspirations[index].image" :alt="item.name" class="object-cover w-full aspect-[4/3]" loading="lazy" />
+              </div>
+              <figcaption v-if="inspirations[index].credit" class="mt-1.5 font-lora text-[11px] text-taupe">{{ inspirations[index].credit }}</figcaption>
+            </figure>
             <h3 class="font-sans font-extrabold text-2xl text-navy">{{ item.name }}</h3>
             <p class="font-lora text-[15px] leading-[1.55] text-navy">{{ item.text }}</p>
           </article>
@@ -60,6 +66,7 @@ import SectionTitle from '../components/ui/SectionTitle.vue';
 import WaveDivider from '../components/ui/WaveDivider.vue';
 import aboutData from '@/assets/about.json';
 import profileImage from '@/assets/profile-abstract.webp';
+import inspirations from '@/inspirations';
 import { t } from '@/i18n';
 
 const featuredImage = aboutData.featuredImage ? profileImage : null;

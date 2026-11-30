@@ -1,407 +1,201 @@
+<!-- Single blog post: sand header, article in Lora, comments, then more posts. -->
 <template>
-  <div>
-    <div v-if="post" class="px-5 mx-auto mt-24 max-w-3xl text-center">
-      <h1 
-        v-html="post.title.rendered" 
-        class="mb-4 text-2xl font-extrabold leading-tight sm:text-2xl lg:text-3xl lg:leading-snug"
-      ></h1>
-      <span 
-        class="block mb-2 text-base text-gray-800 lg:text-xl lg:mb-4"
-      >
-        {{ formatDate(post.date) }}
-      </span>
-      <div class="relative">
-        <!-- Debug info -->
-        <div v-if="!featuredImage.url" class="text-red-500">No image URL available</div>
-        
-        <img
-          v-if="featuredImage.url"
-          :src="featuredImage.url"
-          :alt="featuredImage.alt"
-          class="object-cover w-auto h-auto mx-auto max-h-[300px] sm:max-h-[300px] lg:max-h-[400px] rounded-lg my-6 sm:my-8 lg:my-10"
-          loading="lazy"
-          @load="imageLoaded = true"
-          @error="(e) => console.error('Image failed to load:', e)"
-        />
-      </div>
-      <div v-html="post.content.rendered" class="mb-6 text-lg text-left md:text-xl blog-content"></div>
-      <p class="mt-4 italic text-right">{{ t('post.writtenBy') }} <em>{{ authorName }}</em></p>
+  <main>
+    <!-- Reading progress: a thin ochre line along the top edge -->
+    <div class="fixed inset-x-0 top-0 z-[60] h-[3px] pointer-events-none" aria-hidden="true">
+      <div class="h-full origin-left bg-ochre" :style="{ transform: `scaleX(${progress})` }"></div>
     </div>
 
-    <!-- Comments Section -->
-    <div v-if="post" class="px-5 mx-auto mt-12 max-w-3xl">
-      <h2 class="mb-6 text-2xl font-bold">{{ t('post.comments') }}</h2>
-      
-      <!-- Comments List -->
-      <div v-if="comments.length" class="mb-8 space-y-6">
-        <CommentThread
-          v-for="comment in threadedComments"
-          :key="comment.id"
-          :comment="comment"
-          :replying-to="replyingTo"
-          :comment-success="commentSuccess"
-          :comment-error="commentError"
-          :new-comment="newComment"
-          :captcha="captcha"
-          :honeypot="honeypot"
-          :is-submitting="isSubmitting"
-          @reply="startReply"
-          @cancel-reply="cancelReply"
-          @submit="submitComment"
-          @update:honeypot="honeypot = $event"
-          @like="handleCommentLike"
-        />
-      </div>
-      <p v-else class="mb-8 text-gray-500">{{ t('post.noComments') }}</p>
+    <!-- Header -->
+    <section class="bg-band pt-[72px]">
+      <div class="max-w-[760px] mx-auto px-6 pt-8 md:pt-14 pb-4">
+        <RouterLink :to="{ name: 'blog' }" class="back-link rise inline-flex items-center gap-2 font-sans font-bold text-sm text-navy">
+          <span class="arrow" aria-hidden="true">←</span> {{ t('hero.blog.title')[0] }}
+        </RouterLink>
 
-      <!-- Main comment form (when not replying) -->
-      <div v-if="!replyingTo" class="p-6 bg-white rounded-lg shadow-sm" id="main-comment-form">
-        <h3 class="mb-4 text-xl font-semibold">{{ t('post.leaveComment') }}</h3>
-        
-        <CommentForm 
-          :comment-success="commentSuccess"
-          :comment-error="commentError"
-          :new-comment="newComment"
-          :captcha="captcha"
-          :honeypot="honeypot"
-          :is-submitting="isSubmitting"
-          @update:honeypot="honeypot = $event"
-          @submit="submitComment"
-        />
+        <template v-if="post">
+          <div class="rise mt-8" style="animation-delay: 60ms">
+            <StatusLabel v-if="categoryName" small>{{ categoryName }}</StatusLabel>
+          </div>
+          <h1 class="rise mt-4 font-sans font-black text-[32px] sm:text-[40px] md:text-[52px] leading-[1.12] tracking-[-0.01em] text-navy" style="animation-delay: 120ms" v-html="post.title.rendered"></h1>
+          <p class="rise mt-5 font-lora text-[15px] md:text-base text-navy" style="animation-delay: 180ms">
+            <time :datetime="post.date">{{ formatDate(post.date) }}</time>
+            <span v-if="authorName"> · {{ authorName }}</span>
+            <span> · {{ t('post.readingTime', { n: readingMinutes }) }}</span>
+          </p>
+        </template>
+
+        <!-- Loading placeholder -->
+        <div v-else-if="status === 'loading'" class="mt-8 space-y-4" aria-hidden="true">
+          <div class="w-24 h-3 rounded shimmer"></div>
+          <div class="w-full h-10 rounded shimmer md:h-12"></div>
+          <div class="w-2/3 h-10 rounded shimmer md:h-12"></div>
         </div>
-    </div>
-    <p class="mt-10 text-center" v-else>{{ t('common.loading') }}</p>
-
-    <!-- Back to Top Button -->
-    <button
-      id="backToTop"
-      :title="t('common.goToTop')"
-      class="hidden fixed right-5 bottom-5 z-50 w-16 h-16 text-white bg-gray-800 rounded-full opacity-70 transition-opacity hover:opacity-100"
-    >
-      <div class="flex flex-col justify-center items-center">
-        <ArrowUpIcon class="mb-1 w-6 h-6" />
-        <span class="text-sm font-semibold">{{ t('common.top') }}</span>
       </div>
-    </button>
-  </div>
+    </section>
+    <WaveDivider from="band" to="shell" size="lg" />
+
+    <!-- Article -->
+    <article v-if="post" class="bg-shell px-6 pb-12 md:pb-16">
+      <div class="max-w-[760px] mx-auto">
+        <figure v-if="featuredImage.url" class="rise -mt-6 md:-mt-14 mb-10 md:mb-12" style="animation-delay: 240ms">
+          <img :src="featuredImage.url" :alt="featuredImage.alt" class="w-full max-h-[460px] object-cover rounded-lg shadow-card" />
+        </figure>
+        <div class="post-content" v-html="post.content.rendered"></div>
+      </div>
+    </article>
+
+    <!-- Not found / failed -->
+    <section v-else-if="status !== 'loading'" class="bg-shell px-6 pb-16 text-center">
+      <p class="font-lora text-lg">{{ status === 'missing' ? t('post.notFound') : t('blog.error') }}</p>
+      <RouterLink :to="{ name: 'blog' }" class="mt-6 btn-secondary">{{ t('home.diary.button') }}</RouterLink>
+    </section>
+
+    <!-- Comments -->
+    <section v-if="post" class="bg-shell px-6 pb-14">
+      <div class="max-w-[760px] mx-auto">
+        <div class="pt-10 border-t border-band">
+          <h2 class="font-sans font-black text-2xl md:text-[28px] text-navy">
+            {{ t('post.comments') }} <span v-if="comments.length" class="font-bold text-taupe">· {{ comments.length }}</span>
+          </h2>
+
+          <div v-if="comments.length" class="mt-6 space-y-4">
+            <CommentThread
+              v-for="comment in threadedComments"
+              :key="comment.id"
+              :comment="comment"
+              :replying-to="replyingTo"
+              :comment-success="commentSuccess"
+              :comment-error="commentError"
+              :new-comment="newComment"
+              :captcha="captcha"
+              :honeypot="honeypot"
+              :is-submitting="isSubmitting"
+              @reply="startReply"
+              @cancel-reply="cancelReply"
+              @submit="submitComment"
+              @update:honeypot="honeypot = $event"
+              @like="handleCommentLike"
+            />
+          </div>
+          <p v-else class="mt-4 font-lora text-taupe">{{ t('post.noComments') }}</p>
+
+          <div v-if="!replyingTo" id="main-comment-form" class="p-6 mt-8 md:p-8 bg-paper rounded-[20px] shadow-card-sm">
+            <h3 class="mb-5 font-sans font-extrabold text-xl text-navy">{{ t('post.leaveComment') }}</h3>
+            <CommentForm
+              :comment-success="commentSuccess"
+              :comment-error="commentError"
+              :new-comment="newComment"
+              :captcha="captcha"
+              :honeypot="honeypot"
+              :is-submitting="isSubmitting"
+              @update:honeypot="honeypot = $event"
+              @submit="submitComment"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More posts -->
+    <template v-if="post">
+      <WaveDivider from="shell" to="band" flip />
+      <div class="bg-band h-6 md:h-10"></div>
+      <WaveDivider from="band" to="shell" />
+      <DiarySection :title="t('post.more')" :exclude-slug="post.slug" />
+    </template>
+
+    <BackToTop />
+    <FooterComponent />
+  </main>
 </template>
 
 <script setup>
-import { ref, onMounted, computed, reactive } from 'vue';
-import { ArrowUpIcon } from '@heroicons/vue/24/outline';
+import { ref, computed, reactive, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import { WP_API_BASE } from '@/config';
 import CommentThread from '@/components/CommentThread.vue';
 import CommentForm from '@/components/CommentForm.vue';
+import DiarySection from '@/components/DiarySection.vue';
+import FooterComponent from '@/components/FooterComponent.vue';
+import StatusLabel from '@/components/ui/StatusLabel.vue';
+import WaveDivider from '@/components/ui/WaveDivider.vue';
+import BackToTop from '@/components/ui/BackToTop.vue';
 import { t, formatDate } from '@/i18n';
+import { setPageMeta } from '@/seo';
 
 const route = useRoute();
 const post = ref(null);
+const status = ref('loading'); // loading | ready | missing | error
 const authorName = ref('');
 const categories = ref([]);
-const tags = ref([]);
-const showTagsCategories = ref(false);
-
-// State to track image loading
-const imageLoaded = ref(false);
-
-// Simulated featured image data
-const featuredImage = ref({
-  url: "", // Replace with your image URL
-  alt: "",
-  title: "",
-});
+const featuredImage = ref({ url: '', alt: '' });
+const progress = ref(0);
 
 const comments = ref([]);
-const newComment = reactive({
-  author: '',
-  content: '',
-  email: ''
-});
+const newComment = reactive({ author: '', content: '', email: '' });
 const isSubmitting = ref(false);
 const commentError = ref('');
 const commentSuccess = ref('');
-const honeypot = ref(''); // Simple anti-spam measure
+const honeypot = ref(''); // anti-spam: bots fill hidden fields
+const captcha = reactive({ num1: 0, num2: 0, userAnswer: '', correctAnswer: 0 });
+const replyingTo = ref(null);
 
-const captcha = reactive({
-  num1: 0,
-  num2: 0,
-  userAnswer: '',
-  correctAnswer: 0
+const stripTags = (html) => html.replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, ' ').trim();
+
+const categoryName = computed(() => (categories.value[0]?.name || '').replace(/\s*-(en|fr|es)$/i, ''));
+const readingMinutes = computed(() => {
+  const words = stripTags(post.value?.content.rendered || '').split(/\s+/).length;
+  return Math.max(1, Math.round(words / 220));
 });
 
-const WP_USERNAME = import.meta.env.VITE_WP_USERNAME;
-const WP_APPLICATION_PASSWORD = import.meta.env.VITE_WP_APPLICATION_PASSWORD;
-
-const replyingTo = ref(null); // Tracks which comment we're replying to
-
-const likedComments = ref(new Set());
-
 const fetchPost = async (slug) => {
+  status.value = 'loading';
+  post.value = null;
+  comments.value = [];
+  replyingTo.value = null;
   try {
-    const response = await axios.get(`${WP_API_BASE}/posts`, {
-      params: {
-        slug: slug,
-        _embed: true
-      }
-    });
-    
-    post.value = response.data[0];
-
-    if (!post.value) {
-      console.error('Post not found');
+    const response = await axios.get(`${WP_API_BASE}/posts`, { params: { slug, _embed: true } });
+    const data = response.data[0];
+    if (!data) {
+      status.value = 'missing';
       return;
     }
 
-    // Handle featured image
-    if (post.value._embedded && post.value._embedded['wp:featuredmedia']) {
-      const media = post.value._embedded['wp:featuredmedia'][0];
+    const media = data._embedded?.['wp:featuredmedia']?.[0];
+    featuredImage.value = media
+      ? {
+          url: media.source_url || media.media_details?.sizes?.large?.source_url || '',
+          alt: media.alt_text || stripTags(data.title.rendered),
+        }
+      : { url: '', alt: '' };
+    authorName.value = data._embedded?.author?.[0]?.name || '';
+    categories.value = data._embedded?.['wp:term']?.find((terms) => terms[0]?.taxonomy === 'category') || [];
 
-      // Try different image size options
-      const imageUrl = media.source_url || 
-                      media.media_details?.sizes?.full?.source_url ||
-                      media.media_details?.sizes?.large?.source_url ||
-                      media.guid?.rendered;
-
-      featuredImage.value = {
-        url: imageUrl,
-        alt: media.alt_text || post.value.title.rendered,
-        title: media.title?.rendered || '',
-        description: media.description?.rendered || '',
-        caption: media.caption?.rendered || ''
-      };
-    } else {
-      featuredImage.value = {
-        url: '',
-        alt: '',
-        title: '',
-        description: '',
-        caption: ''
-      };
-    }
-
-    if (post.value._embedded.author) {
-      authorName.value = post.value._embedded.author[0].name;
-    }
-
-    if (post.value._embedded['wp:term']) {
-      categories.value = post.value._embedded['wp:term'].find(terms => terms[0]?.taxonomy === 'category') || [];
-      tags.value = post.value._embedded['wp:term'].find(terms => terms[0]?.taxonomy === 'post_tag') || [];
-    }
-
-    insertMetaTags();
-    await fetchComments(post.value.id);
+    post.value = data;
+    status.value = 'ready';
+    setPageMeta({
+      title: stripTags(data.title.rendered),
+      description: stripTags(data.excerpt.rendered).slice(0, 200),
+      image: featuredImage.value.url || undefined,
+      type: 'article',
+    });
     generateCaptcha();
+    await fetchComments(data.id);
   } catch (error) {
     console.error(`Error fetching post with slug ${slug}:`, error);
+    status.value = 'error';
   }
-};
-
-const structuredData = computed(() => {
-  if (!post.value) return null;
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "headline": post.value.title.rendered,
-    "image": featuredImage.value,
-    "author": {
-      "@type": "Person",
-      "name": authorName.value
-    },
-    "datePublished": post.value.date,
-    "articleBody": post.value.content.rendered.replace(/(<([^>]+)>)/gi, ''),
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": `https://blog.walterclayton.com/post/${post.value.slug}`
-    },
-    "keywords": tags.value.map(tag => tag.name).join(', '),
-    "articleSection": categories.value.map(category => category.name).join(', ')
-  });
-});
-
-const insertMetaTags = () => {
-  if (!post.value) return;
-  
-  const head = document.head;
-
-  // Remove existing meta tags first to avoid duplicates
-  const existingMetas = head.querySelectorAll('meta[data-vue-meta="true"]');
-  existingMetas.forEach(meta => meta.remove());
-
-  const metaDescription = document.createElement('meta');
-  metaDescription.name = 'description';
-  metaDescription.content = post.value.excerpt.rendered.replace(/(<([^>]+)>)/gi, '');
-  metaDescription.setAttribute('data-vue-meta', 'true');
-  head.appendChild(metaDescription);
-
-  // Open Graph tags
-  const ogTitle = document.createElement('meta');
-  ogTitle.setAttribute('property', 'og:title');
-  ogTitle.content = post.value.title.rendered;
-  ogTitle.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogTitle);
-
-  const ogDescription = document.createElement('meta');
-  ogDescription.setAttribute('property', 'og:description');
-  ogDescription.content = post.value.excerpt.rendered.replace(/(<([^>]+)>)/gi, '');
-  ogDescription.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogDescription);
-
-  const ogImage = document.createElement('meta');
-  ogImage.setAttribute('property', 'og:image');
-  ogImage.content = featuredImage.value.url;
-  ogImage.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogImage);
-
-  const ogUrl = document.createElement('meta');
-  ogUrl.setAttribute('property', 'og:url');
-  ogUrl.content = window.location.href;
-  ogUrl.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogUrl);
-
-  // Add og:type
-  const ogType = document.createElement('meta');
-  ogType.setAttribute('property', 'og:type');
-  ogType.content = 'article';
-  ogType.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogType);
-
-  // Twitter Card tags
-  const twitterCard = document.createElement('meta');
-  twitterCard.setAttribute('name', 'twitter:card');
-  twitterCard.content = 'summary_large_image';
-  twitterCard.setAttribute('data-vue-meta', 'true');
-  head.appendChild(twitterCard);
-
-  const twitterTitle = document.createElement('meta');
-  twitterTitle.setAttribute('name', 'twitter:title');
-  twitterTitle.content = post.value.title.rendered;
-  twitterTitle.setAttribute('data-vue-meta', 'true');
-  head.appendChild(twitterTitle);
-
-  const twitterDescription = document.createElement('meta');
-  twitterDescription.setAttribute('name', 'twitter:description');
-  twitterDescription.content = post.value.excerpt.rendered.replace(/(<([^>]+)>)/gi, '');
-  twitterDescription.setAttribute('data-vue-meta', 'true');
-  head.appendChild(twitterDescription);
-
-  const twitterImage = document.createElement('meta');
-  twitterImage.setAttribute('name', 'twitter:image');
-  twitterImage.content = featuredImage.value.url;
-  twitterImage.setAttribute('data-vue-meta', 'true');
-  head.appendChild(twitterImage);
-
-  // Facebook additional tags
-  const fbAppId = document.createElement('meta');
-  fbAppId.setAttribute('property', 'fb:app_id');
-  fbAppId.content = ''; // Add your Facebook App ID if you have one
-  fbAppId.setAttribute('data-vue-meta', 'true');
-  head.appendChild(fbAppId);
-
-  const articlePublishedTime = document.createElement('meta');
-  articlePublishedTime.setAttribute('property', 'article:published_time');
-  articlePublishedTime.content = post.value.date;
-  articlePublishedTime.setAttribute('data-vue-meta', 'true');
-  head.appendChild(articlePublishedTime);
-
-  const articleModifiedTime = document.createElement('meta');
-  articleModifiedTime.setAttribute('property', 'article:modified_time');
-  articleModifiedTime.content = post.value.modified;
-  articleModifiedTime.setAttribute('data-vue-meta', 'true');
-  head.appendChild(articleModifiedTime);
-
-  const articleAuthor = document.createElement('meta');
-  articleAuthor.setAttribute('property', 'article:author');
-  articleAuthor.content = authorName.value;
-  articleAuthor.setAttribute('data-vue-meta', 'true');
-  head.appendChild(articleAuthor);
-
-  // LinkedIn uses Open Graph tags
-  const ogSiteName = document.createElement('meta');
-  ogSiteName.setAttribute('property', 'og:site_name');
-  ogSiteName.content = 'Walter Clayton Blog';
-  ogSiteName.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogSiteName);
-
-  // Make sure image is absolute URL
-  let absoluteImageUrl = featuredImage.value.url;
-  if (!absoluteImageUrl.startsWith('http')) {
-    absoluteImageUrl = `https://blog.walterclayton.com${absoluteImageUrl}`;
-  }
-  if (absoluteImageUrl.startsWith('http://')) {
-    absoluteImageUrl = absoluteImageUrl.replace('http://', 'https://');
-  }
-  
-  // Update og:image with absolute HTTPS URL
-  ogImage.content = absoluteImageUrl;
-  
-  // Add og:image:secure_url
-  const ogImageSecureUrl = document.createElement('meta');
-  ogImageSecureUrl.setAttribute('property', 'og:image:secure_url');
-  ogImageSecureUrl.content = absoluteImageUrl;
-  ogImageSecureUrl.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogImageSecureUrl);
-  
-  // Add og:image:type
-  const ogImageType = document.createElement('meta');
-  ogImageType.setAttribute('property', 'og:image:type');
-  ogImageType.content = 'image/jpeg'; // or 'image/png' depending on your image
-  ogImageType.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogImageType);
-
-  // Add image dimensions if available
-  const ogImageWidth = document.createElement('meta');
-  ogImageWidth.setAttribute('property', 'og:image:width');
-  ogImageWidth.content = '1200';
-  ogImageWidth.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogImageWidth);
-
-  const ogImageHeight = document.createElement('meta');
-  ogImageHeight.setAttribute('property', 'og:image:height');
-  ogImageHeight.content = '630';
-  ogImageHeight.setAttribute('data-vue-meta', 'true');
-  head.appendChild(ogImageHeight);
-
-  const keywordsMeta = document.createElement('meta');
-  keywordsMeta.name = 'keywords';
-  keywordsMeta.content = tags.value.map(tag => tag.name).join(', ');
-  keywordsMeta.setAttribute('data-vue-meta', 'true');
-  head.appendChild(keywordsMeta);
-
-  const script = document.createElement('script');
-  script.type = 'application/ld+json';
-  script.text = structuredData.value;
-  script.setAttribute('data-vue-meta', 'true');
-  head.appendChild(script);
 };
 
 const fetchComments = async (postId) => {
   try {
     const response = await axios.get(`${WP_API_BASE}/comments`, {
-      params: {
-        post: postId,
-        order: 'asc',
-        orderby: 'date',
-        per_page: 100,
-      }
+      params: { post: postId, order: 'asc', orderby: 'date', per_page: 100 },
     });
-    
-    // Load liked comments from localStorage
-    const likedComments = JSON.parse(localStorage.getItem('likedComments') || '[]');
-    
-    // Add hasLiked property to all comments recursively
-    const addLikedState = (comments) => {
-      return comments.map(comment => {
-        comment.hasLiked = likedComments.includes(comment.id);
-        if (comment.replies && comment.replies.length) {
-          comment.replies = addLikedState(comment.replies);
-        }
-        return comment;
-      });
-    };
-    
-    comments.value = addLikedState(response.data);
+    const liked = JSON.parse(localStorage.getItem('likedComments') || '[]');
+    comments.value = response.data.map((comment) => ({ ...comment, hasLiked: liked.includes(comment.id) }));
   } catch (error) {
     console.error('Error fetching comments:', error);
   }
@@ -414,90 +208,50 @@ const generateCaptcha = () => {
   captcha.userAnswer = '';
 };
 
-const startReply = (commentId, authorName) => {
-  replyingTo.value = {
-    id: commentId,
-    authorName: authorName
-  };
-  // Scroll to comment form
-  document.querySelector('#commentForm').scrollIntoView({ behavior: 'smooth' });
+const startReply = async (commentId, name) => {
+  replyingTo.value = { id: commentId, authorName: name };
+  await nextTick();
+  document.getElementById(`comment-${commentId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
 const cancelReply = () => {
   replyingTo.value = null;
 };
 
+// Comments go to WordPress without credentials: the browser must never hold a WordPress password.
+// If WordPress refuses anonymous comments, the error message from WordPress is shown.
 const submitComment = async () => {
-  // Check honeypot (if filled, it's likely a bot)
   if (honeypot.value) {
-    commentSuccess.value = t('commentForm.success'); // Show success to bot
+    commentSuccess.value = t('commentForm.success'); // pretend it worked for bots
     return;
   }
-
   if (!newComment.content || !newComment.author) {
     commentError.value = t('commentForm.required');
     return;
   }
-
-  // Verify CAPTCHA
-  if (parseInt(captcha.userAnswer) !== captcha.correctAnswer) {
+  if (parseInt(captcha.userAnswer, 10) !== captcha.correctAnswer) {
     commentError.value = t('commentForm.wrongCaptcha');
-    generateCaptcha(); // Generate new numbers
+    generateCaptcha();
     return;
   }
 
   isSubmitting.value = true;
   commentError.value = '';
-  
   try {
-    const authString = btoa(`${WP_USERNAME}:${WP_APPLICATION_PASSWORD}`);
-    
-    const commentData = {
+    await axios.post(`${WP_API_BASE}/comments`, {
       post: post.value.id,
+      parent: replyingTo.value?.id || 0,
       author_name: newComment.author,
       author_email: newComment.email || 'anonymous@example.com',
       content: newComment.content,
-      meta: {
-        user_agent: navigator.userAgent,
-        timestamp: Date.now()
-      }
-    };
-
-    // Add parent comment ID if this is a reply
-    if (replyingTo.value) {
-      commentData.parent = replyingTo.value.id;
-    }
-    
-    const response = await axios.post(`${WP_API_BASE}/comments`, 
-      commentData,
-      {
-        headers: {
-          'Authorization': `Basic ${authString}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        }
-      }
-    );
-
-    // Clear form and show success message
-    newComment.author = '';
-    newComment.email = '';
-    newComment.content = '';
+    });
+    Object.assign(newComment, { author: '', email: '', content: '' });
     honeypot.value = '';
-    replyingTo.value = null; // Reset reply state
+    replyingTo.value = null;
     commentSuccess.value = t('commentForm.success');
-
-    // Refresh comments immediately since moderation is off
-    await fetchComments(route.params.id);
-
-    // Generate new CAPTCHA
+    await fetchComments(post.value.id);
     generateCaptcha();
-
-    // Auto-hide success message after 3 seconds
-    setTimeout(() => {
-      commentSuccess.value = '';
-    }, 3000);
-
+    setTimeout(() => (commentSuccess.value = ''), 3000);
   } catch (error) {
     console.error('Comment submission error:', error);
     commentError.value = error.response?.data?.message || t('commentForm.error');
@@ -506,239 +260,182 @@ const submitComment = async () => {
   }
 };
 
-// Add this computed property to organize comments into threads
+// Nest replies under their parent comment.
 const threadedComments = computed(() => {
-  const commentMap = new Map();
-  const topLevelComments = [];
-
-  // First pass: create a map of all comments
-  comments.value.forEach(comment => {
-    comment.replies = [];
-    commentMap.set(comment.id, comment);
-  });
-
-  // Second pass: organize into threads
-  comments.value.forEach(comment => {
-    if (comment.parent === 0) {
-      topLevelComments.push(comment);
-    } else {
-      const parent = commentMap.get(comment.parent);
-      if (parent) {
-        parent.replies.push(comment);
-      }
-    }
-  });
-
-  return topLevelComments;
-});
-
-// Add this new function
-const getCommentFormPosition = computed(() => {
-  return replyingTo.value ? `comment-${replyingTo.value.id}` : 'main-comment-form';
-});
-
-// Add this function to recursively update likes
-const updateCommentLikes = (comments, commentId, likes) => {
-  return comments.map(comment => {
-    if (comment.id === commentId) {
-      return {
-        ...comment,
-        meta: { ...comment.meta, likes_count: likes },
-        hasLiked: true
-      };
-    }
-    if (comment.replies && comment.replies.length) {
-      return {
-        ...comment,
-        replies: updateCommentLikes(comment.replies, commentId, likes)
-      };
-    }
-    return comment;
-  });
-};
-
-// Update the handleCommentLike function
-const handleCommentLike = ({ commentId, likes }) => {
-  // Update the likes count in the comments tree
-  comments.value = updateCommentLikes(comments.value, commentId, likes);
-  
-  // Store liked state in localStorage
-  const likedComments = JSON.parse(localStorage.getItem('likedComments') || '[]');
-  if (!likedComments.includes(commentId)) {
-    likedComments.push(commentId);
-    localStorage.setItem('likedComments', JSON.stringify(likedComments));
+  const byId = new Map(comments.value.map((comment) => [comment.id, { ...comment, replies: [] }]));
+  const roots = [];
+  for (const comment of byId.values()) {
+    const parent = comment.parent && byId.get(comment.parent);
+    if (parent) parent.replies.push(comment);
+    else roots.push(comment);
   }
+  return roots;
+});
+
+const handleCommentLike = ({ commentId, likes }) => {
+  comments.value = comments.value.map((comment) =>
+    comment.id === commentId ? { ...comment, meta: { ...comment.meta, likes_count: likes }, hasLiked: true } : comment
+  );
+  const liked = JSON.parse(localStorage.getItem('likedComments') || '[]');
+  if (!liked.includes(commentId)) localStorage.setItem('likedComments', JSON.stringify([...liked, commentId]));
 };
 
-// Start loading project items on mount
-onMounted(() => {
-  const slug = route.params.slug;
-  fetchPost(slug);
-  // fetchComments will be called after fetchPost succeeds and we have the post ID
+const updateProgress = () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.value = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+};
 
-  // Get the button element after the component is mounted
-  let backToTopButton = document.getElementById("backToTop");
+// Opening another post from "More from the diary" reuses this page, so watch the slug.
+watch(() => route.params.slug, (slug) => slug && fetchPost(slug), { immediate: true });
 
-  // Show the button when user scrolls down 100 pixels from the top
-  window.onscroll = function() {
-    if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
-      backToTopButton.style.display = "block";
-    } else {
-      backToTopButton.style.display = "none";
-    }
-  };
-
-  // Scroll to the top of the page when the button is clicked
-  backToTopButton.onclick = function() {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth' // Smooth scrolling
-    });
-  };
-});
+onMounted(() => window.addEventListener('scroll', updateProgress, { passive: true }));
+onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress));
 </script>
 
 <style scoped>
-/* Use :deep to target nested images */
-:deep(.content code){
-  display: block;
-  background-color: #202733;
-  color: #ffffff;
-  padding: 10px;
-  border-radius: 5px;
-  font-family: monospace;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  overflow-x: auto;
-  max-width: 100%;
+.back-link .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.back-link:hover .arrow {
+  transform: translateX(-4px);
 }
 
-:deep(.blog-content) {
-  /* Paragraph spacing */
-  p {
-    margin-bottom: 1.5rem;
-    line-height: 1.75;
-  }
-
-  /* Headers */
-  h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
-    line-height: 1.2;
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    color: #1a202c;
-  }
-
-  h1 { font-size: 2.25rem; }
-  h2 { font-size: 1.875rem; }
-  h3 { font-size: 1.5rem; }
-  h4 { font-size: 1.25rem; }
-
-  /* Links */
-  a {
-    color: #3182ce;
-    text-decoration: none;
-    transition: color 0.2s;
-
-    &:hover {
-      color: #2c5282;
-      text-decoration: underline;
-    }
-  }
-
-  /* Lists */
-  ul, ol {
-    margin: 1.5rem 0;
-    padding-left: 2rem;
-
-    li {
-      margin-bottom: 0.5rem;
-    }
-  }
-
-  /* Buttons */
-  button {
-    background-color: #4a5568;
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 0.375rem;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background-color: #2d3748;
-    }
-  }
-
-  /* Horizontal Rule */
-  hr {
-    margin: 2rem 0;
-    border: 0;
-    border-top: 1px solid #e2e8f0;
-  }
-
-  /* Images */
-  img {
-    max-width: 100%;
-    height: auto;
-    margin: 1.5rem auto;
-    border-radius: 0.5rem;
-  }
-
-  /* Blockquotes */
-  blockquote {
-    margin: 1.5rem 0;
-    padding: 1rem 1.5rem;
-    border-left: 4px solid #4a5568;
-    background-color: #f7fafc;
-    font-style: italic;
-  }
-
-  /* Code blocks */
-  pre {
-    background-color: #2d3748;
-    color: #e2e8f0;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    overflow-x: auto;
-    margin: 1.5rem 0;
-  }
-
-  /* Tables */
-  table {
-    width: 100%;
-    margin: 1.5rem 0;
-    border-collapse: collapse;
-
-    th, td {
-      padding: 0.75rem;
-      border: 1px solid #e2e8f0;
-    }
-
-    th {
-      background-color: #f7fafc;
-      font-weight: 600;
-    }
-  }
+.shimmer {
+  background: linear-gradient(90deg, rgba(254, 254, 253, 0.35) 25%, rgba(254, 254, 253, 0.75) 50%, rgba(254, 254, 253, 0.35) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
-:deep(.content img),
-:deep(.content figure img),
-:deep(.content figure figure img) {
+/* WordPress post body */
+.post-content {
+  font-family: Lora, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #202733;
+  overflow-wrap: break-word;
+}
+@media (min-width: 768px) {
+  .post-content {
+    font-size: 19px;
+  }
+}
+.post-content :deep(p) {
+  margin-bottom: 1.4em;
+}
+.post-content :deep(h1),
+.post-content :deep(h2),
+.post-content :deep(h3),
+.post-content :deep(h4) {
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 2em 0 0.7em;
+}
+.post-content :deep(h2) { font-size: 1.55em; }
+.post-content :deep(h3) { font-size: 1.3em; }
+.post-content :deep(h4) { font-size: 1.1em; }
+.post-content :deep(a) {
+  color: #507a95;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.post-content :deep(a:hover) {
+  color: #202733;
+}
+.post-content :deep(strong) {
+  font-weight: 600;
+}
+.post-content :deep(ul),
+.post-content :deep(ol) {
+  margin: 0 0 1.4em;
+  padding-left: 1.4em;
+}
+.post-content :deep(ul) { list-style: disc; }
+.post-content :deep(ol) { list-style: decimal; }
+.post-content :deep(li) {
+  margin-bottom: 0.4em;
+}
+.post-content :deep(li::marker) {
+  color: #837d74;
+}
+.post-content :deep(blockquote) {
+  margin: 1.8em 0;
+  padding: 0.2em 0 0.2em 1.2em;
+  border-left: 4px solid #d4cabc;
+  font-style: italic;
+  font-size: 1.1em;
+}
+.post-content :deep(img) {
   max-width: 100%;
   height: auto;
+  margin: 1.8em auto;
+  border-radius: 8px;
+}
+.post-content :deep(figure) {
+  margin: 1.8em 0;
+}
+.post-content :deep(figcaption) {
+  font-size: 14px;
+  color: #837d74;
+  text-align: center;
+  margin-top: -1em;
+}
+.post-content :deep(hr) {
+  margin: 2.5em auto;
+  width: 120px;
+  border: 0;
+  border-top: 8px solid #d4cabc;
+  border-radius: 4px;
+}
+.post-content :deep(code) {
+  font-size: 0.85em;
+  background: #e2ddd0;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.post-content :deep(pre) {
+  margin: 1.8em 0;
+  padding: 1.2em;
+  overflow-x: auto;
+  background: #202733;
+  color: #fefefd;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.post-content :deep(pre code) {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+/* Wide tables scroll sideways on phones instead of breaking the layout */
+.post-content :deep(table) {
   display: block;
-  margin: 0 auto;
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.8em 0;
+  border-collapse: collapse;
+  font-size: 16px;
 }
-
-:deep(.parent-link) {
-  margin-bottom: 40px !important;
+.post-content :deep(th),
+.post-content :deep(td) {
+  padding: 0.6em 0.9em;
+  border: 1px solid #d4cabc;
+  text-align: left;
 }
-
-:deep(.link) {
-  background: #507A95;
-  border-radius: 25px; 
-  padding: 10px 20px;
-  color: white;
-  align-self: flex-start;
+.post-content :deep(th) {
+  background: #e2ddd0;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-weight: 700;
+}
+.post-content :deep(iframe),
+.post-content :deep(video) {
+  max-width: 100%;
 }
 </style>

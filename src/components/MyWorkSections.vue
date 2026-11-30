@@ -6,8 +6,8 @@
         <Lamp class="shrink-0 text-navy" />
       </SectionTitle>
 
-      <div v-if="projects.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-3">
-        <ProjectCard v-for="project in projects" :key="project.id" :project="project" />
+      <div v-if="projects.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-2 lg:grid-cols-3">
+        <ProjectCard v-for="(project, index) in projects" :key="project.id" :project="project" :index="index" />
       </div>
       <p v-else class="font-lora">{{ t('home.myWork.empty') }}</p>
 

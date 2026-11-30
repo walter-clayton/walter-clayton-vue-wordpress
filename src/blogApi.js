@@ -5,11 +5,21 @@ import { categoryIdsByLanguage } from '@/i18n';
 
 let categoriesRequest = null;
 
+// WordPress.com sometimes refuses a request when several arrive at once: try once more after a pause.
+const getWithRetry = async (url, config) => {
+  try {
+    return await axios.get(url, config);
+  } catch (error) {
+    if (error.response && error.response.status < 500 && error.response.status !== 429) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return axios.get(url, config);
+  }
+};
+
 // Categories are fetched once per page load and reused when the language changes.
 export const getCategories = () => {
   if (!categoriesRequest) {
-    categoriesRequest = axios
-      .get(`${WP_API_BASE}/categories`, { params: { per_page: 100, _fields: 'id,slug,name,count' } })
+    categoriesRequest = getWithRetry(`${WP_API_BASE}/categories`, { params: { per_page: 100, _fields: 'id,slug,name,count' } })
       .then((response) => {
         const all = response.data;
         // Display names without the language suffix ("Afitpilot - fr" -> "Afitpilot").
@@ -54,7 +64,7 @@ export const fetchPosts = async ({ lang, search = '', category = '', order = 'de
   if (category) params = { ...params, categories: category };
   if (search.trim()) params = { ...params, search: search.trim() };
 
-  const response = await axios.get(`${WP_API_BASE}/posts/`, {
+  const response = await getWithRetry(`${WP_API_BASE}/posts/`, {
     // _embed returns the featured image with each post, so the list needs a single request.
     params: { ...params, order, orderby: 'date', offset, per_page: perPage, _embed: 'wp:featuredmedia' },
   });

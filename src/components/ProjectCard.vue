@@ -1,6 +1,6 @@
 <!-- Project card (Figma "Project Card"): logo, one-paragraph description, one link. -->
 <template>
-  <article v-reveal class="relative flex flex-col items-center gap-[22px] h-full px-7 pt-7 pb-[26px] text-center bg-paper rounded-lg shadow-card-sm transition-shadow hover:shadow-card">
+  <article v-reveal="(index % 3) * 110" class="lift relative flex flex-col items-center gap-5 md:gap-[22px] h-full px-6 md:px-7 pt-7 pb-[26px] text-center bg-paper rounded-lg shadow-card-sm">
     <span
       v-if="project.badge"
       class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full border font-sans font-bold text-[11px] leading-none uppercase tracking-[0.1em]"
@@ -20,6 +20,7 @@ import { t } from '@/i18n';
 
 defineProps({
   project: { type: Object, required: true },
+  index: { type: Number, default: 0 }, // position in its row, for the staggered fade-in
 });
 
 // Badge colours are accent hints: ochre for what's new, mud for what's on hold.

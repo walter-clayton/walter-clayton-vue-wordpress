@@ -20,7 +20,7 @@
         </form>
 
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div v-if="pills.length" class="flex flex-wrap gap-2.5" role="group" :aria-label="t('blog.filterLabel')">
+          <div v-if="pills.length" class="scroll-row" role="group" :aria-label="t('blog.filterLabel')">
             <button type="button" class="tag" :class="{ 'is-active': !category }" :aria-pressed="!category" @click="selectCategory('')">
               {{ t('blog.allCategories') }}
             </button>
@@ -52,8 +52,10 @@
     <template v-if="featured">
       <WaveDivider from="shell" to="band" flip />
       <section class="bg-band px-6 pt-2.5 pb-8">
-        <article v-reveal class="featured relative flex flex-col md:flex-row md:items-center gap-6 md:gap-12 max-w-[1060px] mx-auto p-5 md:pl-6 md:pr-12 md:py-6 bg-paper rounded-[20px] shadow-card">
-          <img v-if="featured.image" :src="featured.image" alt="" class="object-cover w-full md:w-[52%] h-[220px] md:h-[320px] rounded-lg shrink-0" />
+        <article v-reveal class="featured lift relative flex flex-col md:flex-row md:items-center gap-6 md:gap-12 max-w-[1060px] mx-auto p-5 md:pl-6 md:pr-12 md:py-6 bg-paper rounded-[20px] shadow-card">
+          <div v-if="featured.image" class="zoom-img w-full md:w-[52%] shrink-0 rounded-lg">
+            <img :src="featured.image" alt="" class="object-cover w-full h-[220px] md:h-[320px]" />
+          </div>
           <div class="flex flex-col items-start gap-4">
             <StatusLabel small>{{ t('blog.featured') }}<template v-if="featured.category"> · {{ featured.category }}</template></StatusLabel>
             <h2 class="font-sans font-light text-[26px] md:text-[34px] leading-[1.25] text-navy">
@@ -72,7 +74,7 @@
     <section class="bg-shell px-6 pt-4 pb-12">
       <div class="flex flex-col items-center gap-9 max-w-[1200px] mx-auto">
         <div v-if="gridPosts.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-2 lg:grid-cols-3 items-start">
-          <BlogCard v-for="post in gridPosts" :key="post.id" :post="post" />
+          <BlogCard v-for="(post, index) in gridPosts" :key="post.id" :post="post" :index="index" />
         </div>
 
         <p v-if="loading" class="font-lora">{{ t('blog.loading') }}</p>

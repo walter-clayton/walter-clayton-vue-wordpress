@@ -8,14 +8,14 @@
       <div class="flex flex-col items-center gap-10 md:gap-14 max-w-[1200px] mx-auto">
         <SectionTitle :title="t('portfolio.now.title')" :subtitle="t('portfolio.now.subtitle')" />
         <div class="grid w-full gap-8 md:gap-9 md:grid-cols-2 items-stretch">
-          <article v-for="item in featured" :key="item.name" v-reveal class="flex flex-col overflow-hidden bg-paper rounded-lg shadow-card">
-            <div class="flex items-center justify-center h-[200px] md:h-[300px] bg-band">
+          <article v-for="(item, index) in featured" :key="item.name" v-reveal="index * 120" class="lift flex flex-col overflow-hidden bg-paper rounded-lg shadow-card">
+            <div class="zoom-img flex items-center justify-center h-[200px] md:h-[300px] bg-band">
               <img v-if="item.photo" :src="item.photo" alt="" class="object-cover w-full h-full" />
               <img v-else :src="item.logo" :alt="item.name" class="object-contain w-[240px] md:w-[320px] h-[84px]" />
             </div>
             <div class="flex flex-col items-start flex-1 gap-[18px] px-6 md:px-9 pt-7 pb-8">
               <div class="flex items-center justify-between w-full gap-4">
-                <img :src="item.logo" :alt="item.name" class="object-contain object-left w-[160px] md:w-[220px] h-[48px] md:h-16" />
+                <img :src="item.logo" :alt="item.name" class="object-contain object-left w-[130px] sm:w-[160px] md:w-[220px] h-10 sm:h-[48px] md:h-16" />
                 <StatusLabel :color="item.dot">{{ t(item.status) }}</StatusLabel>
               </div>
               <p class="flex-1 font-lora text-base leading-[1.6] text-navy">{{ t(item.text) }}</p>
@@ -35,7 +35,7 @@
           <Lamp class="shrink-0 text-navy" />
         </SectionTitle>
 
-        <div class="flex flex-wrap justify-center gap-2.5" role="group" :aria-label="t('portfolio.all.filterLabel')">
+        <div class="scroll-row self-stretch sm:self-auto sm:justify-center" role="group" :aria-label="t('portfolio.all.filterLabel')">
           <button
             v-for="filter in FILTERS"
             :key="filter"
@@ -50,7 +50,7 @@
         </div>
 
         <div v-if="projects.length" class="grid w-full gap-8 md:gap-9 md:grid-cols-2 lg:grid-cols-3">
-          <ProjectCard v-for="project in visibleProjects" :key="project.id" :project="project" />
+          <ProjectCard v-for="(project, index) in visibleProjects" :key="project.id" :project="project" :index="index" />
         </div>
         <p v-else class="font-lora">{{ t('common.loading') }}</p>
 

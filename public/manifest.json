@@ -1,16 +1,13 @@
 {
-  "name": "Walter Clayton Blog",
-  "short_name": "WC Blog",
-  "description": "Web Development, Technology, and More",
+  "name": "Walter Clayton",
+  "short_name": "Walter Clayton",
+  "description": "Technology × fitness: Afitpilot, client work and the Digital Diary.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "background_color": "#EEEAE2",
+  "theme_color": "#D4CABC",
   "icons": [
-    {
-      "src": "/favicon.ico",
-      "sizes": "64x64",
-      "type": "image/x-icon"
-    }
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

@@ -16,32 +16,26 @@ export default {
       home: {
         title: ['WALTER CLAYTON'],
         subtitle: 'Bridging the gap between technology and fitness.',
-        buttons: ['Discover My Portfolio', 'Request a Free Consultation'],
+        buttons: ['Discover My Portfolio', 'Get in Touch'],
       },
       portfolio: {
         title: ['Featured Work'],
         subtitle: 'Showcasing my web solutions and creative endeavors.',
-        buttons: ['View My Portfolio', 'Discover My Skills'],
+        buttons: ['View My Portfolio', 'About Me'],
       },
       blog: {
         title: ['Digital Diary'],
         subtitle: 'Training science, product building, and more…',
-        buttons: ['Explore All Blog Posts', 'Get the Latest Updates'],
+        buttons: ['Explore All Blog Posts', 'Search the Diary'],
       },
       about: {
         title: ['Shaping Digital Experiences'],
         subtitle: 'From Self-Taught Coder to Web Architect',
-        buttons: ['Read My Full Story', 'See My Work in Action'],
+        buttons: ['Read My Full Story', 'See My Work'],
       },
     },
     common: { loading: 'Loading...', top: 'Top', goToTop: 'Go to top' },
     footer: { rights: 'All Rights Reserved' },
-    comingSoon: {
-      title: 'Coming Soon!',
-      body: 'The feature is currently under construction.',
-      follow: 'Follow my progress on',
-      close: 'Close',
-    },
     quote: {
       text: '“Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.”',
       credit: 'Antoine de Saint-Exupéry — Airman’s Odyssey',
@@ -58,6 +52,9 @@ export default {
       replyTo: 'Reply to',
       cancelReply: 'Cancel reply',
       likes: 'likes',
+      readingTime: '{n} min read',
+      notFound: 'This post doesn’t exist, or it has moved.',
+      more: 'MORE FROM THE DIARY',
     },
     commentForm: {
       name: 'Name',
@@ -81,8 +78,8 @@ export default {
       },
       nowBuilding: {
         title: 'NOW BUILDING',
-        subtitle: 'My full-time focus: closing the gap between good AI programming and good coaching.',
-        body: 'AI can write a training program in seconds. A good coach writes one that fits a person: their week, their history, how they felt on Tuesday. Afitpilot brings the two together: adaptive programs the coach shapes, and AI that keeps up with the athlete.',
+        subtitle: 'My full-time focus: getting AI to write training programs as good as a coach’s.',
+        body: 'AI writes poor training programs, and you end up regenerating them until one is usable. Good coaches write good ones. Afitpilot is how I’m closing that gap: AI that writes a program a good coach would be happy with, first time, and a coach who stays in charge of it.',
       },
       diary: {
         title: 'DIGITAL DIARY',
@@ -115,7 +112,7 @@ export default {
       now: {
         title: 'NOW & LATEST',
         subtitle: 'What I’m building full time, and the latest site I shipped for a client.',
-        afitpilot: 'A platform for coaches that closes the gap between good AI programming and good coaching: adaptive programs the coach shapes, and AI that keeps up with the athlete.',
+        afitpilot: 'A platform for coaches. The AI writes training programs as good as a coach’s, first time, without endless regenerating, and the coach stays in charge.',
         vzrent: 'Car rental and used-car sales on the Costa Blanca. Built with Next.js and Supabase in four languages (EN, ES, FR, NL), with the whole fleet filterable and booking in one message.',
       },
       all: {
@@ -141,9 +138,9 @@ export default {
         ],
       },
       gap: {
-        eyebrow: 'The gap I’m working on',
+        eyebrow: 'What I’m working on',
         title: 'Technology × fitness',
-        body: 'AI can write a training program in seconds. A good coach writes one that fits a person: their week, their history, how they felt on Tuesday. Those aren’t the same program. That’s why I’ve parked Akwanza and gone full time on Afitpilot.',
+        body: 'I build things to close the gaps I keep running into, in coaching, in sports science and in technology. Right now it’s AI. It writes poor training programs, and you end up regenerating them again and again until one is usable. Good coaches get it right. With Afitpilot, I’m working on making AI write programs as good as theirs, first time.',
         button: 'Visit Afitpilot',
       },
     },
@@ -163,32 +160,26 @@ export default {
       home: {
         title: ['WALTER CLAYTON'],
         subtitle: 'Rapprocher la technologie et le sport.',
-        buttons: ['Découvrir mon portfolio', 'Demander une consultation gratuite'],
+        buttons: ['Découvrir mon portfolio', 'Me contacter'],
       },
       portfolio: {
         title: ['Projets phares'],
         subtitle: 'Mes solutions web et mes projets créatifs.',
-        buttons: ['Voir mon portfolio', 'Découvrir mes compétences'],
+        buttons: ['Voir mon portfolio', 'À propos de moi'],
       },
       blog: {
         title: ['Journal Numérique'],
         subtitle: 'Science de l’entraînement, création de produits, et plus encore…',
-        buttons: ['Explorer tous les articles', 'Recevoir les nouveautés'],
+        buttons: ['Explorer tous les articles', 'Rechercher dans le journal'],
       },
       about: {
         title: ['Façonner des expériences numériques'],
         subtitle: 'D’autodidacte du code à architecte web',
-        buttons: ['Lire mon histoire', 'Voir mon travail en action'],
+        buttons: ['Lire mon histoire', 'Voir mes projets'],
       },
     },
     common: { loading: 'Chargement...', top: 'Haut', goToTop: 'Retour en haut' },
     footer: { rights: 'Tous droits réservés' },
-    comingSoon: {
-      title: 'Bientôt disponible !',
-      body: 'Cette fonctionnalité est en cours de construction.',
-      follow: 'Suivez mes progrès sur',
-      close: 'Fermer',
-    },
     quote: {
       // Saint-Exupéry's original French, from Terre des hommes (1939).
       text: '« Il semble que la perfection soit atteinte non quand il n’y a plus rien à ajouter, mais quand il n’y a plus rien à retrancher. »',
@@ -206,6 +197,9 @@ export default {
       replyTo: 'Répondre à',
       cancelReply: 'Annuler la réponse',
       likes: 'j’aime',
+      readingTime: '{n} min de lecture',
+      notFound: 'Cet article n’existe pas ou a été déplacé.',
+      more: 'À LIRE AUSSI',
     },
     commentForm: {
       name: 'Nom',
@@ -229,8 +223,8 @@ export default {
       },
       nowBuilding: {
         title: 'EN COURS DE CRÉATION',
-        subtitle: 'Mon projet à plein temps : rapprocher la bonne programmation par IA et le bon coaching.',
-        body: 'L’IA écrit un programme d’entraînement en quelques secondes. Un bon coach en écrit un qui correspond à une personne : sa semaine, son historique, son état de mardi dernier. Afitpilot réunit les deux : des programmes adaptatifs façonnés par le coach, et une IA qui suit le rythme de l’athlète.',
+        subtitle: 'Mon projet à plein temps : que l’IA écrive des programmes d’entraînement aussi bons que ceux d’un coach.',
+        body: 'L’IA écrit de mauvais programmes d’entraînement, et on les régénère jusqu’à en obtenir un utilisable. Les bons coachs en écrivent de bons. Afitpilot, c’est ma façon de combler cet écart : une IA qui écrit du premier coup un programme qu’un bon coach validerait, et un coach qui garde la main.',
       },
       diary: {
         title: 'JOURNAL NUMÉRIQUE',
@@ -263,7 +257,7 @@ export default {
       now: {
         title: 'EN COURS & RÉCENT',
         subtitle: 'Ce que je construis à plein temps, et le dernier site livré pour un client.',
-        afitpilot: 'Une plateforme pour les coachs qui rapproche la bonne programmation par IA et le bon coaching : des programmes adaptatifs façonnés par le coach, et une IA qui suit le rythme de l’athlète.',
+        afitpilot: 'Une plateforme pour les coachs. L’IA écrit des programmes d’entraînement aussi bons que ceux d’un coach, du premier coup, sans régénérer sans fin, et le coach garde la main.',
         vzrent: 'Location de voitures et vente de véhicules d’occasion sur la Costa Blanca. Développé avec Next.js et Supabase en quatre langues (EN, ES, FR, NL), avec toute la flotte filtrable et une réservation en un seul message.',
       },
       all: {
@@ -289,9 +283,9 @@ export default {
         ],
       },
       gap: {
-        eyebrow: 'L’écart sur lequel je travaille',
+        eyebrow: 'Ce sur quoi je travaille',
         title: 'Technologie × sport',
-        body: 'L’IA écrit un programme d’entraînement en quelques secondes. Un bon coach en écrit un qui correspond à une personne : sa semaine, son historique, son état de mardi dernier. Ce n’est pas le même programme. C’est pourquoi j’ai mis Akwanza en pause pour me consacrer à plein temps à Afitpilot.',
+        body: 'Je construis des outils pour combler les manques que je rencontre moi-même, dans le coaching, en sciences du sport et en technologie. En ce moment, c’est l’IA. Elle écrit de mauvais programmes d’entraînement, et on finit par les régénérer encore et encore jusqu’à en obtenir un utilisable. Les bons coachs, eux, font juste. Avec Afitpilot, je fais en sorte que l’IA écrive des programmes aussi bons que les leurs, du premier coup.',
         button: 'Découvrir Afitpilot',
       },
     },
@@ -311,32 +305,26 @@ export default {
       home: {
         title: ['WALTER CLAYTON'],
         subtitle: 'Uniendo la tecnología y el deporte.',
-        buttons: ['Descubrir mi portafolio', 'Solicitar una consulta gratuita'],
+        buttons: ['Descubrir mi portafolio', 'Contactar'],
       },
       portfolio: {
         title: ['Trabajos destacados'],
         subtitle: 'Mis soluciones web y proyectos creativos.',
-        buttons: ['Ver mi portafolio', 'Descubrir mis habilidades'],
+        buttons: ['Ver mi portafolio', 'Sobre mí'],
       },
       blog: {
         title: ['Diario Digital'],
         subtitle: 'Ciencia del entrenamiento, creación de productos y más…',
-        buttons: ['Explorar todos los artículos', 'Recibir las novedades'],
+        buttons: ['Explorar todos los artículos', 'Buscar en el diario'],
       },
       about: {
         title: ['Dando forma a experiencias digitales'],
         subtitle: 'De programador autodidacta a arquitecto web',
-        buttons: ['Leer mi historia', 'Ver mi trabajo en acción'],
+        buttons: ['Leer mi historia', 'Ver mis proyectos'],
       },
     },
     common: { loading: 'Cargando...', top: 'Arriba', goToTop: 'Volver arriba' },
     footer: { rights: 'Todos los derechos reservados' },
-    comingSoon: {
-      title: '¡Próximamente!',
-      body: 'Esta función está en construcción.',
-      follow: 'Sigue mi progreso en',
-      close: 'Cerrar',
-    },
     quote: {
       text: '«La perfección se alcanza no cuando no hay nada más que añadir, sino cuando no queda nada más que quitar».',
       credit: 'Antoine de Saint-Exupéry — Tierra de hombres',
@@ -353,6 +341,9 @@ export default {
       replyTo: 'Responder a',
       cancelReply: 'Cancelar respuesta',
       likes: 'me gusta',
+      readingTime: '{n} min de lectura',
+      notFound: 'Este artículo no existe o se ha movido.',
+      more: 'MÁS DEL DIARIO',
     },
     commentForm: {
       name: 'Nombre',
@@ -376,8 +367,8 @@ export default {
       },
       nowBuilding: {
         title: 'EN DESARROLLO',
-        subtitle: 'Mi proyecto a tiempo completo: unir la buena programación con IA y el buen entrenamiento.',
-        body: 'La IA escribe un programa de entrenamiento en segundos. Un buen entrenador escribe uno que encaja con la persona: su semana, su historial, cómo se sintió el martes. Afitpilot une las dos cosas: programas adaptativos que el entrenador moldea, y una IA que sigue el ritmo del atleta.',
+        subtitle: 'Mi proyecto a tiempo completo: que la IA escriba programas de entrenamiento tan buenos como los de un entrenador.',
+        body: 'La IA escribe malos programas de entrenamiento, y los regeneras hasta que uno sirve. Los buenos entrenadores escriben buenos programas. Afitpilot es mi forma de cerrar esa brecha: una IA que escribe a la primera un programa que un buen entrenador aprobaría, y un entrenador que sigue al mando.',
       },
       diary: {
         title: 'DIARIO DIGITAL',
@@ -410,7 +401,7 @@ export default {
       now: {
         title: 'AHORA Y RECIENTE',
         subtitle: 'Lo que construyo a tiempo completo y el último sitio que entregué a un cliente.',
-        afitpilot: 'Una plataforma para entrenadores que une la buena programación con IA y el buen entrenamiento: programas adaptativos que el entrenador moldea, y una IA que sigue el ritmo del atleta.',
+        afitpilot: 'Una plataforma para entrenadores. La IA escribe programas de entrenamiento tan buenos como los de un entrenador, a la primera, sin regenerar sin fin, y el entrenador sigue al mando.',
         vzrent: 'Alquiler de coches y venta de vehículos de ocasión en la Costa Blanca. Hecho con Next.js y Supabase en cuatro idiomas (EN, ES, FR, NL), con toda la flota filtrable y reserva en un solo mensaje.',
       },
       all: {
@@ -436,9 +427,9 @@ export default {
         ],
       },
       gap: {
-        eyebrow: 'La brecha en la que trabajo',
+        eyebrow: 'En qué estoy trabajando',
         title: 'Tecnología × deporte',
-        body: 'La IA escribe un programa de entrenamiento en segundos. Un buen entrenador escribe uno que encaja con la persona: su semana, su historial, cómo se sintió el martes. No son el mismo programa. Por eso he puesto Akwanza en pausa y me dedico a tiempo completo a Afitpilot.',
+        body: 'Construyo cosas para cerrar las brechas con las que me encuentro, en el entrenamiento, en las ciencias del deporte y en la tecnología. Ahora mismo es la IA. Escribe malos programas de entrenamiento, y acabas regenerándolos una y otra vez hasta que uno sirve. Los buenos entrenadores aciertan. Con Afitpilot estoy consiguiendo que la IA escriba programas tan buenos como los suyos, a la primera.',
         button: 'Visitar Afitpilot',
       },
     },

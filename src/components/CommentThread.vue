@@ -1,30 +1,30 @@
 <template>
   <div :class="[
     'comment-thread',
-    level > 0 ? 'mt-4 ml-6' : '',
-    level > 0 ? 'border-l-2 border-gray-300' : ''
+    level > 0 ? 'mt-3 ml-3 sm:ml-6 pl-3 sm:pl-4' : '',
+    level > 0 ? 'border-l-2 border-band' : ''
   ]">
     <div :class="[
-      'p-4 rounded-lg',
-      level === 0 ? 'bg-gray-50' : 'bg-gray-100'
+      'p-4 md:p-5 rounded-xl',
+      level === 0 ? 'bg-paper shadow-card-sm' : 'bg-paper/70'
     ]">
       <div class="flex items-center mb-2">
-        <span class="font-semibold">{{ comment.author_name }}</span>
-        <span class="ml-2 text-sm text-gray-500">{{ formatDate(comment.date) }}</span>
+        <span class="font-sans font-bold text-navy">{{ comment.author_name }}</span>
+        <span class="ml-2 font-lora text-sm text-taupe">{{ formatDate(comment.date) }}</span>
       </div>
-      <div v-html="comment.content.rendered" class="text-gray-700"></div>
+      <div v-html="comment.content.rendered" class="font-lora text-[16px] leading-relaxed text-navy"></div>
       <div class="flex items-center mt-2 space-x-4">
         <button 
           @click="$emit('reply', comment.id, comment.author_name)"
-          class="text-sm text-blue-600 hover:text-blue-800"
+          class="font-sans font-bold text-sm text-slate hover:text-navy"
         >
           {{ t('post.reply') }}
         </button>
         <button 
           @click="handleLike(comment.id)"
           :disabled="comment.hasLiked"
-          class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800 disabled:opacity-50"
-          :class="{ 'text-red-500 hover:text-red-600': comment.hasLiked }"
+          class="flex items-center space-x-1 font-sans text-sm text-taupe hover:text-navy disabled:cursor-default"
+          :class="{ '!text-ochre': comment.hasLiked }"
         >
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
@@ -47,14 +47,14 @@
 
       <!-- Comment Form when replying to this comment -->
       <div v-if="replyingTo?.id === comment.id" class="mt-4">
-        <div class="p-6 bg-white rounded-lg shadow-sm" :id="`comment-${comment.id}`">
-          <h3 class="mb-4 text-xl font-semibold">
+        <div class="p-5 md:p-6 bg-shell rounded-xl" :id="`comment-${comment.id}`">
+          <h3 class="mb-3 font-sans font-extrabold text-lg text-navy">
             {{ t('post.replyTo') }} {{ comment.author_name }}
           </h3>
           
           <button 
             @click="$emit('cancel-reply')"
-            class="mb-4 text-sm text-gray-600 hover:text-gray-800"
+            class="mb-4 font-sans text-sm text-taupe hover:text-navy"
           >
             ← {{ t('post.cancelReply') }}
           </button>
@@ -86,7 +86,7 @@
           :captcha="captcha"
           :honeypot="honeypot"
           :is-submitting="isSubmitting"
-          @reply="$emit('reply', $event)"
+          @reply="(id, name) => $emit('reply', id, name)"
           @cancel-reply="$emit('cancel-reply')"
           @submit="$emit('submit')"
           @update:honeypot="$emit('update:honeypot', $event)"

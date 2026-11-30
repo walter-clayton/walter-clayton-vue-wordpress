@@ -93,27 +93,28 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll));
       </button>
     </div>
 
-    <div v-if="isMenuOpen" id="mobile-menu" class="px-5 pb-6 md:hidden">
-      <div class="flex flex-col gap-4">
+    <Transition name="menu">
+    <div v-if="isMenuOpen" id="mobile-menu" class="px-5 pb-6 border-t md:hidden border-band">
+      <div class="flex flex-col gap-1 pt-3">
         <RouterLink
           v-for="link in LINKS"
           :key="link.to"
           :to="link.to"
-          class="nav-link"
+          class="nav-link mobile-link"
           :class="{ 'is-active': route.path === link.to }"
         >
           {{ t(link.key) }}
         </RouterLink>
-        <RouterLink :to="{ path: '/blog', hash: '#search' }" class="nav-link">{{ t('nav.search') }}</RouterLink>
-        <a href="#contact" class="nav-link" @click.prevent="goToContact">{{ t('nav.contact') }}</a>
-        <div class="flex gap-4 pt-2 text-sm" role="group" :aria-label="t('nav.language')">
+        <RouterLink :to="{ path: '/blog', hash: '#search' }" class="nav-link mobile-link">{{ t('nav.search') }}</RouterLink>
+        <a href="#contact" class="nav-link mobile-link" @click.prevent="goToContact">{{ t('nav.contact') }}</a>
+        <div class="flex gap-2 pt-3 text-sm" role="group" :aria-label="t('nav.language')">
           <button
             v-for="lang in LOCALES"
             :key="lang"
             type="button"
             :aria-pressed="locale === lang"
-            class="uppercase tracking-[0.08em]"
-            :class="locale === lang ? 'font-extrabold text-navy' : 'text-taupe'"
+            class="px-3 py-2 rounded-full uppercase tracking-[0.08em]"
+            :class="locale === lang ? 'font-extrabold text-paper bg-navy' : 'text-taupe'"
             @click="setLocale(lang)"
           >
             {{ lang }}
@@ -121,6 +122,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll));
         </div>
       </div>
     </div>
+    </Transition>
   </nav>
 </template>
 
@@ -136,15 +138,41 @@ onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll));
 .navbar.is-hidden {
   transform: translateY(-100%);
 }
+/* Underline draws in from the left on hover; stays on the current page */
 .nav-link {
   font-size: 15px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  text-underline-offset: 6px;
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .nav-link:hover,
 .nav-link.is-active {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  background-size: 100% 1px;
+}
+.mobile-link {
+  align-self: flex-start;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 17px;
+  background-position: left 85%;
+}
+.menu-enter-active,
+.menu-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.menu-enter-from,
+.menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .nav-link,
+  .menu-enter-active,
+  .menu-leave-active {
+    transition: none;
+  }
 }
 </style>
