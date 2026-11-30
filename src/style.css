@@ -156,13 +156,16 @@ body {
     .reveal,
     .rule,
     .lift,
-    .zoom-img img,
     .page-enter-active,
     .page-leave-active,
     .list-enter-active {
       animation: none !important;
       transition: none !important;
       opacity: 1 !important;
+      transform: none !important;
+    }
+    .zoom-img img {
+      transition: none !important;
       transform: none !important;
     }
   }

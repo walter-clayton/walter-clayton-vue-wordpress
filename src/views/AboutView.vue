@@ -24,19 +24,23 @@
             v-reveal="(index % 4) * 100"
             class="lift flex flex-col items-center gap-4 px-6 pt-6 pb-7 text-center bg-paper rounded-lg shadow-card"
           >
-            <figure v-if="inspirations[index]?.image" class="w-full -mt-1">
-              <div class="zoom-img rounded-md">
+            <figure v-if="imagesFor(index).length" class="w-full -mt-1">
+              <div class="zoom-img relative rounded-md aspect-[4/3]">
                 <img
-                  :src="inspirations[index].image"
-                  :alt="item.name"
-                  :style="{ objectPosition: inspirations[index].position || 'center' }"
-                  class="object-cover w-full aspect-[4/3] grayscale-[35%]"
+                  v-for="(pic, picIndex) in imagesFor(index)"
+                  :key="pic.src"
+                  :src="pic.src"
+                  :alt="picIndex === currentFor(index) ? item.name : ''"
+                  :aria-hidden="picIndex !== currentFor(index)"
+                  :style="{ objectPosition: pic.position || 'center' }"
+                  class="slide absolute inset-0 object-cover w-full h-full grayscale-[35%]"
+                  :class="{ 'is-current': picIndex === currentFor(index) }"
                   loading="lazy"
                 />
               </div>
-              <figcaption v-if="inspirations[index].credit" class="mt-1.5 font-lora text-[11px] text-taupe">
-                <a v-if="inspirations[index].source" :href="inspirations[index].source" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ inspirations[index].credit }}</a>
-                <template v-else>{{ inspirations[index].credit }}</template>
+              <figcaption class="mt-1.5 font-lora text-[11px] leading-snug text-taupe">
+                <a v-if="currentPic(index).source" :href="currentPic(index).source" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ currentPic(index).credit }}</a>
+                <template v-else>{{ currentPic(index).credit }}</template>
               </figcaption>
             </figure>
             <h3 class="font-sans font-extrabold text-2xl text-navy">{{ item.name }}</h3>
@@ -76,7 +80,35 @@ import WaveDivider from '../components/ui/WaveDivider.vue';
 import aboutData from '@/assets/about.json';
 import profileImage from '@/assets/profile-abstract.webp';
 import inspirations from '@/inspirations';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { t } from '@/i18n';
 
 const featuredImage = aboutData.featuredImage ? profileImage : null;
+
+// Cards with more than one picture cross-fade through them.
+const tick = ref(0);
+let timer;
+onMounted(() => {
+  timer = setInterval(() => tick.value++, 4500);
+});
+onBeforeUnmount(() => clearInterval(timer));
+
+const imagesFor = (index) => inspirations[index]?.images ?? [];
+const currentFor = (index) => tick.value % (imagesFor(index).length || 1);
+const currentPic = (index) => imagesFor(index)[currentFor(index)];
 </script>
+
+<style scoped>
+.slide {
+  opacity: 0;
+  transition: opacity 1s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.is-current {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}
+</style>
