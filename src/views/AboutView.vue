@@ -26,9 +26,18 @@
           >
             <figure v-if="inspirations[index]?.image" class="w-full -mt-1">
               <div class="zoom-img rounded-md">
-                <img :src="inspirations[index].image" :alt="item.name" class="object-cover w-full aspect-[4/3]" loading="lazy" />
+                <img
+                  :src="inspirations[index].image"
+                  :alt="item.name"
+                  :style="{ objectPosition: inspirations[index].position || 'center' }"
+                  class="object-cover w-full aspect-[4/3] grayscale-[35%]"
+                  loading="lazy"
+                />
               </div>
-              <figcaption v-if="inspirations[index].credit" class="mt-1.5 font-lora text-[11px] text-taupe">{{ inspirations[index].credit }}</figcaption>
+              <figcaption v-if="inspirations[index].credit" class="mt-1.5 font-lora text-[11px] text-taupe">
+                <a v-if="inspirations[index].source" :href="inspirations[index].source" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ inspirations[index].credit }}</a>
+                <template v-else>{{ inspirations[index].credit }}</template>
+              </figcaption>
             </figure>
             <h3 class="font-sans font-extrabold text-2xl text-navy">{{ item.name }}</h3>
             <p class="font-lora text-[15px] leading-[1.55] text-navy">{{ item.text }}</p>
